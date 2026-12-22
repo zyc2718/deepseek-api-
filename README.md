@@ -9,11 +9,11 @@
 [![GitHub stars](https://img.shields.io/github/stars/zyc2718/deepseek-api-?style=social)](https://github.com/zyc2718/deepseek-api-/stargazers)
 [![Latest release](https://img.shields.io/github/v/release/zyc2718/deepseek-api-?color=4D6BFE)](https://github.com/zyc2718/deepseek-api-/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
-[![APK](https://img.shields.io/badge/APK-129%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
+[![APK](https://img.shields.io/badge/APK-129%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success)](#隐私与安全)
 
-[📥 **下载 APK**](dist/DeepSeek-Voice-Lite-v1.1.2.apk) · [🚀 快速开始](#快速开始) · [📸 界面截图](#界面) · [🛠 从源码构建](#从源码构建) · [⭐ **点个 Star**](https://github.com/zyc2718/deepseek-api-/stargazers)
+[📥 **下载 APK**](dist/DeepSeek-Voice-Lite-v1.1.3.apk) · [🚀 快速开始](#快速开始) · [📸 界面截图](#界面) · [🛠 从源码构建](#从源码构建) · [⭐ **点个 Star**](https://github.com/zyc2718/deepseek-api-/stargazers)
 
 <img src="docs/screenshots/home.png" width="310" alt="DeepSeek 语音版黑色极简首页">
 
@@ -31,6 +31,7 @@
 - 🎨 **DeepSeek 风格的黑色极简界面**：小鲸鱼、蓝色 `#4D6BFE`、居中标题、浅蓝气泡、暗色抽屉与设置，整体更像一件安静的深色工具。
 - ⌨️ **语音 / 文字无缝切换**：左下角键盘图标一键切到文字输入框，支持多行、自动增高、`Shift+Enter` 换行与回车发送。
 - 💡 **深度思考 (R1)**：一键切换 `deepseek-reasoner`，可折叠的推理过程面板，不把思考内容污染到下一轮对话。
+- 🌐 **联网搜索**：底部新增“联网搜索”开关。开启后使用 `deepseek-flash` + DeepSeek 官方 `deepseek_web_search` 服务端工具；关闭思考是联网搜索并附引用，开启思考则是深度思考搜索。回答会显示搜索状态、可点击的来源列表，并随本地历史保存。
 - 🔐 **安全且无遥测**：API Key 经 Android Keystore AES-256-GCM 加密后才落盘，不回传 JavaScript；聊天记录只存在本机；没有后端、没有账号、没有统计 SDK。
 - 🪶 **轻得离谱**：纯 Java + 系统 WebView，没有 `.so`，不限 CPU 架构，APK 只有 **约 129 KB**；构建也不依赖 Gradle。
 - 📖 **完整源码与测试**：UI 回归、ASR 上传集成测试、Android 模拟器 E2E、模拟 API 服务全部在仓库里。
@@ -45,15 +46,17 @@
 | --- | --- | --- |
 | ![按住说话](docs/screenshots/listening.png) | ![API 设置](docs/screenshots/settings.png) | ![历史会话](docs/screenshots/drawer.png) |
 
+![联网搜索与引用来源](docs/screenshots/search.png)
+
 ## 下载
 
-**最新版本：v1.1.2**（versionCode 4）
+**最新版本：v1.1.3**（versionCode 5）
 
 | 项目 | 值 |
 | --- | --- |
-| 安装包 | [`dist/DeepSeek-Voice-Lite-v1.1.2.apk`](dist/DeepSeek-Voice-Lite-v1.1.2.apk) |
+| 安装包 | [`dist/DeepSeek-Voice-Lite-v1.1.3.apk`](dist/DeepSeek-Voice-Lite-v1.1.3.apk) |
 | 大小 | 132,118 字节（约 129 KB） |
-| SHA-256 | `4474EA6EC7ACD595C16285DB5229EBA17952952B460D5507A07665B2F56F9FEC` |
+| SHA-256 | `718581E2B5603A417FAA59267688AEEC733AA181095EA5B9909FFAD64E913456` |
 | 系统要求 | Android 8.0+（minSdk 26），targetSdk 35 |
 | 签名 | APK Signature Scheme v2 + v3 |
 | 包名 | `com.deepseekvoice.lite` |
@@ -74,6 +77,7 @@
    - 识别结果为空时会提示“没有听清…”；API Key 无效、余额不足、网络错误等会给出对应原因。
 4. **切文字**：点语音按钮左侧的键盘图标，文字框出现并自动获得焦点。点右侧蓝色发送按钮或按回车发送；`Shift+Enter` 换行。点左侧麦克风图标可切回语音。
 5. **开启深度思考 (R1)**：点底部左侧的“深度思考 (R1)”胶囊。关闭时使用 `deepseek-chat`，开启后使用 `deepseek-reasoner`，回复上方会显示可展开的思考过程。
+   - **联网搜索**：点旁边新增的“联网搜索”胶囊。开启后模型标签变为 `deepseek-flash`，深度思考保持开启时是深度思考搜索，关闭时是普通联网搜索；回答会显示搜索状态和来源列表，点击来源可打开浏览器。关闭联网搜索后恢复原来的模型。
 6. **管理会话**：左侧抽屉按“今天 / 昨天 / 7 天内 / 更早”分组保存本机历史，可单条删除或清空全部。
 
 > 按住与松开各只震动一次；按住期间滑动、切换按钮不会连续震动。
@@ -86,6 +90,8 @@
 - [x] 流式回答（SSE）、Markdown 渲染、安全 HTML 清洗
 - [x] 代码块一键复制、表格、列表、引用、行内代码
 - [x] 深度思考 `deepseek-reasoner`，推理内容可折叠
+- [x] 联网搜索：`deepseek-flash` + 服务端 `deepseek_web_search`（普通搜索 / 深度思考搜索）
+- [x] 联网搜索状态（实时查询词）、来源引用列表（去重、安全 URL 过滤、可点击）、随本地历史保存
 - [x] 停止生成并保留已收到内容；失败重试；重新生成
 - [x] 复制回复、分享、赞 / 踩（只保存在本机）
 - [x] 本地历史：切换、删除、清空；`Activity.onBackPressed` 正确关闭抽屉/弹窗
@@ -94,7 +100,7 @@
 - [x] 纯黑主题，状态栏/导航栏同步暗色；适配 320×640 小屏
 - [x] 无广告、无统计、无登录、无云端账号
 - [x] 离线内置 marked / DOMPurify / Nunito，不依赖 CDN
-- [x] 完整测试：界面 12 项、ASR 上传集成 4 项、模拟器 E2E 5 组
+- [x] 完整测试：界面 13 项、ASR 上传集成 4 项、模拟器 E2E 5 组
 
 ## 语音识别：怎么工作
 
@@ -131,6 +137,22 @@
 
 > **诚实说明**：作者使用的无头 Android 模拟器不提供麦克风 PCM 帧，因此**没能在真实手机麦克风上验证最终转写效果**；UI 流程、ASR 上传代码与 Android 构建已分别验证（见 [验证与状态](#验证与状态)）。不同厂商 ROM 的麦克风采集仍可能有个体差异，欢迎在 Issues 中带上机型、ROM、Android 版本与提示文字反馈。
 
+## 联网搜索
+
+v1.1.3 新增。底部“深度思考”旁多了一个“联网搜索”胶囊开关（偏好会记忆），开启后请求切换为 **`deepseek-flash`**，并声明 DeepSeek 官方服务端工具：
+
+```json
+{"model":"deepseek-flash","tools":[{"type":"deepseek_web_search"}],"thinking":{"type":"disabled"}}
+```
+
+- **普通联网搜索**（深度思考关闭）：模型根据问题判断是否真要搜索，回答附来源引用；请求里 `thinking.type` 为 `disabled`。
+- **深度思考搜索**（深度思考开启）：模型在多步推理中自主搜索、打开网页、查找内容；`thinking.type` 为 `enabled`，`“深度思考 (R1)”` 的 R1 角标会暂时隐藏，模型标签显示 `deepseek-flash`。关闭联网搜索即恢复 `deepseek-chat` / `deepseek-reasoner`。
+- 客户端不执行任何搜索工具；搜索、抓取和引用聚合全部在 DeepSeek 服务端完成。官方文档：[联网工具 Web Tools](https://api-docs.deepseek.com/zh-cn/guides/web_tools/)。
+- **界面表现**：搜索时回答上方实时显示“正在联网搜索：查询词…”；完成后显示“已联网搜索 · N 个来源”。回答下方生成“来源”列表，去重并过滤非 http(s) 链接，点击通过系统浏览器打开。来源随会话保存在本机历史中。
+- **费用**：官方 Web Tools 文档称服务端搜索/抓取工具本身不计费，只按模型 Token 用量计费；以 DeepSeek 实际计费为准。
+- **兼容性**：自定义 API 地址需要支持 `deepseek-flash` 模型与 `deepseek_web_search` 服务端工具；不支持时关闭“联网搜索”即可回到原有对话。
+- **历史上下文**：应用仍只把纯文本回答作为历史回传（不含 `server_tool_calls` / `signature`）；之前的搜索页面不会还原为隐藏上下文，但来源列表保留，模型可再次搜索。
+
 ## 隐私与安全
 
 - **Key 不回传 JavaScript**：JS 只能看到 `hasKey` 和类似 `sk-••••••••1234` 的掩码。原生层通过 Android Keystore 的 AES-256-GCM 密钥加密后，把密文和 IV 存入应用私有 `SharedPreferences`。Key 输入框为 password 类型，退出设置页即清空。
@@ -148,8 +170,10 @@
 | 测试连接 | `GET {API 地址}/models` |
 | 流式对话 | `POST {API 地址}/chat/completions`，`stream: true` |
 | 语音转写 | `POST {API 地址}/v1/tools/asr`，`multipart/form-data` 的 `file` 字段 |
+| 联网搜索 | `POST {API 地址}/chat/completions`，`model: deepseek-flash`，`tools: [{"type":"deepseek_web_search"}]`，`thinking: {"type":"enabled" 或 "disabled"}` |
 
-- 模型：`deepseek-chat`（默认）与 `deepseek-reasoner`（深度思考）。推理增量 `reasoning_content` 只在面板显示，不参与下一轮上下文。
+- 模型：`deepseek-chat`（默认）、`deepseek-reasoner`（深度思考）；开启联网搜索时使用 `deepseek-flash`（可同时开启思考，即深度思考搜索）。推理增量 `reasoning_content` 只在面板显示，不参与下一轮上下文。
+- 联网搜索是官方服务端工具：客户端只声明 `deepseek_web_search`，搜索、抓页和引用聚合由 DeepSeek 完成。原生层解析 `server_tool_event` 与最终 `annotations`，通过 `chatSearch` 事件发给界面显示。
 - 兼容地址：任何 DeepSeek API 兼容网关都可以用于聊天；语音还要求网关支持 ASR 路由。
 - 流式 SSE 由原生 `HttpURLConnection` 解析，不使用 OkHttp/Retrofit 等依赖；UI 是离线 WebView。
 - HTTP 错误有中文友好提示：400 / 401 / 402 / 403 / 404 / 408 / 413 / 422 / 429 / 5xx / 超时 / 无网络 / 证书错误。
@@ -197,7 +221,7 @@ app/
     HttpErrors.java         共用友好错误文案
 web/                        HTML / CSS / JS + 离线 marked、DOMPurify、Nunito
 scripts/build-apk.ps1       无 Gradle 的 APK 构建脚本
-tests/                      12 项界面回归、mock bridge/API、模拟器 E2E
+tests/                      13 项界面回归、mock bridge/API、模拟器 E2E
 tests/asr-client-test/      ASR 上传代码的 JVM 集成测试
 docs/ARCHITECTURE.md        架构、协议、安全与测试说明
 docs/screenshots/           暗色界面截图
@@ -221,7 +245,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1 -Deb
 
 输出：
 
-- `dist/DeepSeek-Voice-Lite-v1.1.2.apk`
+- `dist/DeepSeek-Voice-Lite-v1.1.3.apk`
 - `dist/debug/DeepSeek-Voice-Lite-debug.apk`（`-DebugBuild`）
 - 终端会打印字节数与 SHA-256。
 
@@ -229,7 +253,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1 -Deb
 
 如需固定使用自己的签名（长期升级同一安装），可在构建前设置 `DSW_KEYSTORE`、`DSW_KEYSTORE_PASSWORD`、`DSW_KEY_ALIAS`、`DSW_KEY_PASSWORD` 环境变量。脚本不会把这些值写入仓库或 APK 日志。
 
-**版本号** 在 `scripts/build-apk.ps1` 顶部（`$versionCode = 4`、`$versionName = '1.1.2'`）。脚本输出 v2+v3 签名并通过 `apksigner verify` 自检。
+**版本号** 在 `scripts/build-apk.ps1` 顶部（`$versionCode = 5`、`$versionName = '1.1.3'`）。脚本输出 v2+v3 签名并通过 `apksigner verify` 自检。
 
 ### 运行测试
 
@@ -237,7 +261,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1 -Deb
 
 ```bash
 npm install
-npm test                 # 12 项 UI 回归（无头 Chrome，390×844 手机视口）
+npm test                 # 13 项 UI 回归（无头 Chrome，390×844 手机视口）
 ```
 
 `playwright-core` 从 npm 或本地 `.tools/webtest/node_modules` 解析；在 Windows 上默认使用 `C:\Program Files\Google\Chrome\Application\chrome.exe`。测试过程中的截图写入已忽略的 `artifacts/` 目录。
@@ -253,11 +277,12 @@ npm test                 # 12 项 UI 回归（无头 Chrome，390×844 手机视
 <details>
 <summary><b>展开查看验证详情与诚实说明</b></summary>
 
-- **UI 回归**：v1.1.1 时 12 项无头 Chrome 测试全部通过，包括默认语音模式、文字编辑/发送、无 Key 提示、按住与上滑取消、权限、具体错误提示、深度思考/Markdown、停止、API 错误重试、历史、320px 小屏；并新增“按下 1 次、松开 1 次、移动不震动”的断言。v1.1.2 未改界面。
+- **UI 回归**：v1.1.3 的 13 项无头 Chrome 测试全部通过，包括原有的默认语音模式、文字编辑/发送、无 Key 提示、按住与上滑取消、权限、具体错误提示、深度思考/Markdown、停止、API 错误重试、历史、320px 小屏、按下/松开各一次震动，以及新增的联网搜索测试：开关、`deepseek-flash` 标签、传给原生的 `webSearch` 参数、实时搜索状态、引用去重与安全 URL 过滤、来源点击、本地持久化、关闭后恢复 `deepseek-reasoner`。
 - **ASR 上传**：4 项 JVM 集成断言通过：2 秒 16kHz WAV multipart 上传 → 文本 + duration；401 → 友好 Key 提示；400 → 友好请求错误；取消句柄不发起请求。v1.1.2 仅扩展了采样率回退，`AsrClient` 未改。
 - **Android 15 模拟器 E2E**：5 组通过（API 测试/Keystore 加密保存、真实触摸按住说话 UI、文字输入真实流式回复、历史抽屉 + 硬件返回键、暗色首页）。模拟器为 AOSP x86_64，无 Google 服务。
 - **尚未验证的部分**：该无头模拟器的麦克风接口不返回任何 PCM 帧（尝试了 `winaudio`、host microphone 与多种音源），因此真机上的完整“说话 → 转写 → 回复”仍需实际设备确认。v1.1.2 的采集重写已编译进 APK 并通过签名校验，但作者没有可用真机做最终声学验证。
-- **发布包**：Release APK 132,118 字节，versionCode 4 / versionName 1.1.2，minSdk 26 / targetSdk 35 / 非 debuggable，v2+v3 签名有效。
+- **联网搜索**：`ApiClient` 已按官方 [Web Tools 文档](https://api-docs.deepseek.com/zh-cn/guides/web_tools/)实现 Chat Completions 请求格式（`deepseek-flash` + `tools:[{"type":"deepseek_web_search"}]` + `thinking.type`），并解析 `server_tool_event`/`annotations`；已编译进 Release 并通过签名校验。当前环境没有可用的用户 DeepSeek API Key，因此**未对真实线上搜索发起通话级实测**；请求与事件映射按官方文档实现，并有 UI 协议级测试覆盖。
+- **发布包**：Release APK 132,118 字节，versionCode 5 / versionName 1.1.3，minSdk 26 / targetSdk 35 / 非 debuggable，v2+v3 签名有效。
 - **测试脚本不是装饰**：`tests/` 中的 UI 测试、mock bridge、mock API、CDP 客户端和模拟器脚本都可以在仓库中复现实验。
 
 如果你在真机上遇到语音不可用：请附上手机型号、ROM/Android 版本、应用版本号、出现的精确提示文字，以及（如果可能）`adb logcat -s DeepSeekVoice` 的日志。这是目前最有价值的贡献。
@@ -270,7 +295,9 @@ npm test                 # 12 项 UI 回归（无头 Chrome，390×844 手机视
 - **ASR 收费**：DeepSeek 语音识别按音频时长计费；文字对话按 token 计费。本应用不提供任何免费额度。
 - **自定义网关**必须同时支持聊天与 ASR 接口；只支持 Chat Completions 的网关无法使用语音。
 - 输入模式：每次启动默认语音；同一次进程内切到文字后会保持，新建对话不重置模式。应用不保存“上次模式”。
-- 不是官方 App 完整功能集：没有联网搜索、文件/图片上传、语音通话、朗读、云同步或主题切换。
+- 联网搜索依赖官方 `deepseek-flash` 模型与 `deepseek_web_search` 工具；自定义兼容网关必须支持二者，否则请关闭搜索开关。
+- 多轮历史只回传纯文本，不回传 `server_tool_calls` / `signature`；之前搜索到的页面不会作为隐藏上下文还原，但回答正文与来源列表会保留，模型仍可再次搜索。
+- 不是官方 App 完整功能集：没有文件/图片上传、语音通话、朗读、云同步或主题切换。
 - 本地历史上限：60 个会话、每个 200 条；只向 API 发送最近 40 条上下文；赞/踩只记在本机。
 - 界面文案为中文；ASR 本身支持自动语种识别。
 
@@ -280,7 +307,7 @@ npm test                 # 12 项 UI 回归（无头 Chrome，390×844 手机视
 - [ ] 更细的录音诊断信息（可一键复制的日志）与麦克风自检
 - [ ] 界面语言切换 / English UI
 - [ ] 朗读回复（TTS）
-- [ ] 联网搜索开关（如果官方 API 提供稳定接口）
+- [ ] 联网搜索的来源卡片、更多引用样式与多轮搜索上下文优化
 - [ ] 可选的浅色主题
 - [ ] GitHub Actions 自动构建与发布
 - [ ] 更好的无障碍标签与键盘导航
@@ -327,7 +354,7 @@ npm test                 # 12 项 UI 回归（无头 Chrome，390×844 手机视
 - **Tiny**: pure Java + system WebView, no native libs, ~129 KB APK (Android 8+). Build without Gradle.
 - **Bring your own key**: DeepSeek API usage (chat tokens and ASR audio duration) is billed to your account.
 
-[Download the APK](dist/DeepSeek-Voice-Lite-v1.1.2.apk) · [Architecture notes](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [中文说明](README.md)
+[Download the APK](dist/DeepSeek-Voice-Lite-v1.1.3.apk) · [Architecture notes](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [中文说明](README.md)
 
 > **Status note:** UI, ASR upload code and Android builds are tested; real-device microphone capture is still being validated across OEM ROMs (our headless emulator provides no PCM frames). Bug reports with phone model, ROM version and the exact toast message are very welcome. If this project helps you, please consider leaving a ⭐!
 

@@ -389,6 +389,118 @@ async function run() {
       await context.close();
     });
 
+    await test("联网搜索：开关、请求参数、搜索状态、来源引用与持久化", async () => {
+      const { context, page, errors } = await newApp(browser, { hasKey: true, micGranted: true, chatMode: "manual" });
+      assert.equal(await page.locator("#searchToggle").getAttribute("aria-pressed"), "false");
+      assert.equal(await page.locator("#modelTag").textContent(), "deepseek-chat");
+      assert.equal(await page.locator("#thinkR1").isVisible(), true);
+
+      await page.locator("#searchToggle").click();
+      assert.equal(await page.locator("#searchToggle").getAttribute("aria-pressed"), "true");
+      assert.match(await page.locator("#searchToggle").getAttribute("class"), /is-active/);
+      assert.equal(await page.locator("#modelTag").textContent(), "deepseek-flash");
+      assert.equal(await page.locator("#thinkR1").isVisible(), false);
+      assert.match(await page.locator("#toast").textContent(), /已开启联网搜索/);
+      const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem("dsw.voice.prefs.v1") || "{}"));
+      assert.equal(prefs.webSearch, true);
+
+      await typeAndSend(page, "今天有哪些科技新闻？", "button");
+      await page.waitForFunction(() => window.__mock.chatCalls.length === 1);
+      const call = await page.evaluate(() => window.__mock.chatCalls[0]);
+      assert.equal(call.webSearch, true, "search flag reaches the native bridge");
+      assert.equal(call.thinking, false);
+      assert.equal(call.messages[0].content, "今天有哪些科技新闻？");
+      const firstId = call.id;
+
+      await page.evaluate(({ id }) => {
+        window.__mock.emit("chatSearch", {
+          requestId: id, phase: "started", kind: "search", actionType: "search",
+          queries: ["今日科技新闻", "2026年12月 科技 新闻"],
+        });
+      }, { id: firstId });
+      await page.waitForFunction(() => {
+        const element = document.querySelector(".search-status");
+        return !!element && element.classList.contains("is-active") && element.innerText.includes("正在联网搜索");
+      });
+      assert.match(await page.locator(".search-status").innerText(), /今日科技新闻/);
+      assert.equal(await page.locator(".search-sources").count(), 0);
+      await shot(page, "v12-search-streaming.png");
+
+      await page.evaluate(({ id }) => {
+        window.__mock.emit("chatSearch", {
+          requestId: id, phase: "completed", kind: "search", status: "completed",
+          sources: [
+            { url: "https://example.com/news", title: "今日科技新闻示例" },
+            { url: "javascript:alert(1)", title: "不安全的来源" },
+          ],
+        });
+      }, { id: firstId });
+      await page.waitForFunction(() => {
+        const element = document.querySelector(".search-status");
+        return !!element && !element.classList.contains("is-active");
+      });
+      await page.evaluate(({ id }) => {
+        window.__mock.emit("chatDelta", { requestId: id, kind: "content", text: "这是结合联网搜索结果整理的回答。" });
+        window.__mock.emit("chatSearch", {
+          requestId: id, phase: "citations",
+          citations: [
+            { url: "https://example.com/news", title: "今日科技新闻示例" },
+            { url: "https://another.example.org/story", title: "另一条来源" },
+            { url: "javascript:alert(2)", title: "不安全的引用" },
+          ],
+        });
+        window.__mock.emit("chatDone", { requestId: id, finishReason: "stop" });
+      }, { id: firstId });
+      await waitForChatDone(page, 1);
+
+      const answerRow = page.locator(".message-row.assistant").last();
+      assert.match(await answerRow.locator(".markdown-body").innerText(), /结合联网搜索结果/);
+      assert.match(await answerRow.locator(".search-status").innerText(), /已联网搜索 · 2 个来源/);
+      assert.equal(await answerRow.locator(".search-sources a").count(), 2, "citations and sources are de-duplicated and unsafe URLs are dropped");
+      assert.deepEqual(
+        await answerRow.locator(".search-sources a").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href"))),
+        ["https://example.com/news", "https://another.example.org/story"]
+      );
+      assert.equal(await answerRow.locator(".search-source-host").first().innerText(), "example.com");
+      await answerRow.locator(".search-sources a").first().click();
+      assert.equal(await page.evaluate(() => window.__mock.openedUrls.slice(-1)[0]), "https://example.com/news");
+      await shot(page, "v12-search-sources.png");
+
+      const stored = await page.evaluate(() => JSON.parse(localStorage.getItem("dsw.voice.chats.v1") || "[]")[0].messages.at(-1));
+      assert.equal(stored.webSearch, true);
+      assert.equal(stored.search.searching, false);
+      assert.equal(stored.search.queries.length, 2);
+      assert.equal(stored.search.sources.length, 2, "sources persist with the local assistant message");
+
+      await page.locator("#thinkToggle").click();
+      assert.equal(await page.locator("#thinkToggle").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#searchToggle").getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator("#modelTag").textContent(), "deepseek-flash");
+      assert.equal(await page.locator("#thinkR1").isVisible(), false);
+      assert.match(await page.locator("#toast").textContent(), /深度思考搜索/);
+
+      await typeAndSend(page, "再查一下这条新闻", "enter");
+      await page.waitForFunction(() => window.__mock.chatCalls.length === 2);
+      const secondCall = await page.evaluate(() => window.__mock.chatCalls[1]);
+      assert.equal(secondCall.webSearch, true);
+      assert.equal(secondCall.thinking, true);
+      await page.evaluate(({ id }) => {
+        window.__mock.emit("chatDelta", { requestId: id, kind: "content", text: "补充回答。" });
+        window.__mock.emit("chatDone", { requestId: id, finishReason: "stop" });
+      }, { id: secondCall.id });
+      await waitForChatDone(page, 2);
+
+      await page.locator("#searchToggle").click();
+      assert.equal(await page.locator("#searchToggle").getAttribute("aria-pressed"), "false");
+      assert.equal(await page.locator("#modelTag").textContent(), "deepseek-reasoner", "turning search off restores the original reasoning model choice");
+      assert.equal(await page.locator("#thinkR1").isVisible(), true);
+      assert.match(await page.locator("#toast").textContent(), /已关闭联网搜索/);
+      const prefsOff = await page.evaluate(() => JSON.parse(localStorage.getItem("dsw.voice.prefs.v1") || "{}"));
+      assert.equal(prefsOff.webSearch, false);
+      expectNoErrors(errors, "web search");
+      await context.close();
+    });
+
     await test("深度思考：推理折叠、Markdown、代码复制、安全过滤、反馈、重新生成", async () => {
       const richText = [
         "## 周末计划",

@@ -121,14 +121,14 @@ function installMock(config) {
       }, cfg.testDelay || 35);
       return JSON.stringify({ ok: true });
     },
-    startChat(requestId, messagesJson, thinking) {
+    startChat(requestId, messagesJson, thinking, webSearch) {
       let messages = [];
       try {
         messages = JSON.parse(messagesJson || "[]");
       } catch (_) {
         return JSON.stringify({ ok: false, error: "invalid_messages", message: "消息格式有误，请重试。" });
       }
-      mock.chatCalls.push({ id: requestId, messages, thinking: !!thinking });
+      mock.chatCalls.push({ id: requestId, messages, thinking: !!thinking, webSearch: !!webSearch });
       if (cfg.startChatError) {
         return JSON.stringify({ ok: false, error: cfg.startChatError, message: cfg.startChatErrorMessage || "无法发起请求，请检查 API 设置后重试。" });
       }
@@ -254,7 +254,7 @@ function installMock(config) {
     getRuntimeStatus: () => mock.getRuntimeStatus(),
     saveSettings: (payload) => mock.saveSettings(payload),
     startTest: (requestId, rawKey, base) => mock.startTest(requestId, rawKey, base),
-    startChat: (requestId, messagesJson, thinking) => mock.startChat(requestId, messagesJson, thinking),
+    startChat: (requestId, messagesJson, thinking, webSearch) => mock.startChat(requestId, messagesJson, thinking, webSearch),
     cancelChat: (requestId) => mock.cancelChat(requestId),
     requestMicPermission: () => mock.requestMicPermission(),
     speechStart: () => mock.speechStart(),

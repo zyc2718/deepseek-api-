@@ -7,10 +7,10 @@ No Google speech services · no analytics · API key encrypted on-device · open
 [![GitHub stars](https://img.shields.io/github/stars/zyc2718/deepseek-api-?style=social)](https://github.com/zyc2718/deepseek-api-/stargazers)
 [![Latest release](https://img.shields.io/github/v/release/zyc2718/deepseek-api-?color=4D6BFE)](https://github.com/zyc2718/deepseek-api-/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
-[![APK](https://img.shields.io/badge/APK-129%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
+[![APK](https://img.shields.io/badge/APK-129%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
 
-[Download APK](dist/DeepSeek-Voice-Lite-v1.1.2.apk) · [中文说明](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Download APK](dist/DeepSeek-Voice-Lite-v1.1.3.apk) · [中文说明](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ![Home](docs/screenshots/home.png)
 
@@ -22,6 +22,7 @@ No Google speech services · no analytics · API key encrypted on-device · open
 - **Official DeepSeek speech-to-text, no Google dependency**: on release, the recording is wrapped as PCM WAV and uploaded to `POST https://api.deepseek.com/v1/tools/asr` with your DeepSeek API key. No `SpeechRecognizer`, no Play Services, no “no match” from a missing system recognizer.
 - **Quiet by design**: a black minimal home screen — just the whale, the wordmark, one hint and the composer. No “Try asking” cards, no API-ready chips, no ads, no analytics.
 - **DeepThink**: toggle `deepseek-reasoner`, see a collapsible reasoning panel, stream Markdown answers safely rendered through marked + DOMPurify.
+- **Web search**: toggle “联网搜索” next to DeepThink. It switches to `deepseek-flash` and declares DeepSeek's server-side `deepseek_web_search` tool: non-thinking mode gives web search with citations; thinking enabled gives deep-thinking search. The app shows live search status and clickable, de-duplicated source lists that persist with local history.
 - **Tiny**: pure Java + system WebView, no `.so`, no ABI split. About **132 KB**. Build with raw Android SDK tools (`aapt2`, `javac`, `d8`, `apksigner`) — no Gradle, no Maven.
 - **Private**: API key encrypted with Android Keystore AES-256-GCM and never exposed to JavaScript; chat history only in local storage; no backend, no account, no telemetry.
 
@@ -33,11 +34,13 @@ No Google speech services · no analytics · API key encrypted on-device · open
 | --- | --- | --- |
 | ![API settings](docs/screenshots/settings.png) | ![History](docs/screenshots/drawer.png) | ![Home](docs/screenshots/home.png) |
 
+![Web search with citations](docs/screenshots/search.png)
+
 ## Install
 
-- **Latest APK (v1.1.2, versionCode 4)**: [`dist/DeepSeek-Voice-Lite-v1.1.2.apk`](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
+- **Latest APK (v1.1.3, versionCode 5)**: [`dist/DeepSeek-Voice-Lite-v1.1.3.apk`](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
 - **Size**: 132,118 bytes (~129 KB)
-- **SHA-256**: `4474EA6EC7ACD595C16285DB5229EBA17952952B460D5507A07665B2F56F9FEC`
+- **SHA-256**: `718581E2B5603A417FAA59267688AEEC733AA181095EA5B9909FFAD64E913456`
 - **Requires**: Android 8.0+ (minSdk 26), targetSdk 35
 - **Signing**: APK Signature Scheme v2 + v3
 - **Permissions**: `INTERNET`, `RECORD_AUDIO`
@@ -53,7 +56,8 @@ The same APK is also attached to [GitHub Releases](https://github.com/zyc2718/de
 3. **Hold the big button** to speak; the button turns blue and shows “松开 发送” with a listening panel. Slide up to cancel (red “松开 取消”). Release to upload; after “正在识别…” the transcript is sent automatically as a user message.
 4. Tap the **keyboard icon** to switch to text input. Enter sends, `Shift+Enter` inserts a newline; the mic icon switches back.
 5. Toggle **深度思考 (R1)** to use `deepseek-reasoner`; reasoning appears in a collapsible panel.
-6. History lives in the side drawer, grouped by day, locally on device.
+6. Toggle **联网搜索** next to it: the model label becomes `deepseek-flash`; keep DeepThink on for deep-thinking search or off for regular web search. Answers show search status and a clickable source list. Turning search off restores the original chat models.
+7. History lives in the side drawer, grouped by day, locally on device.
 
 Haptics: exactly one tick on press and one on release; sliding or toggling DeepThink does not vibrate.
 
@@ -71,7 +75,7 @@ slide up / app background
   → cancel capture, drop buffer, disconnect an in-flight upload
 ```
 
-The official API is documented at [DeepSeek Speech Recognition](https://api-docs.deepseek.com/zh-cn/guides/asr/). It takes a whole audio file (WAV PCM 16-bit or Ogg Opus; ≤120 s, ≤8 MiB) and returns the full text — **no streaming partial transcripts**. That is why no live text is shown while recording. Chinese, Cantonese, English and 20+ other languages are auto-detected. Billing is by audio duration (the docs list ¥0.78/hour, currently ¥0.39/hour promotional — refer to the official page).
+The official API is documented at [DeepSeek Speech Recognition](https://api-docs.deepseek.com/zh-cn/guides/asr/). Web search uses the official [Web Tools guide](https://api-docs.deepseek.com/guides/web_tools/): the client declares `deepseek_web_search` and all searching/fetching happens server-side. With thinking disabled this is regular web search with citations; with thinking enabled it becomes deep-thinking search. Server tools are not billed per the guide — only model token usage is (refer to official pricing). It takes a whole audio file (WAV PCM 16-bit or Ogg Opus; ≤120 s, ≤8 MiB) and returns the full text — **no streaming partial transcripts**. That is why no live text is shown while recording. Chinese, Cantonese, English and 20+ other languages are auto-detected. Billing is by audio duration (the docs list ¥0.78/hour, currently ¥0.39/hour promotional — refer to the official page).
 
 Custom base URLs must support both `/chat/completions` and `/v1/tools/asr` (the app derives the ASR URL accordingly). Text mode still works with chat-only gateways.
 
@@ -82,7 +86,7 @@ Custom base URLs must support both `/chat/completions` and `/v1/tools/asr` (the 
 - If no PCM frames arrive within 300 ms, it tries up to eight source/rate combinations (MIC / VOICE_RECOGNITION / DEFAULT at 16, 44.1 and 48 kHz). Once data arrives, that configuration is kept for the whole utterance and the WAV header uses the real rate.
 - No PCM → no upload; the app shows a specific message instead of pretending recognition happened.
 
-> **Honest status:** UI flows, the ASR upload code and the Android build are tested, but the author's headless Android emulator provides **no microphone PCM frames**. Real-device microphone capture could not be validated in the author's environment and is still being hardened. If you hit an issue, please open an issue with your phone model, ROM/Android version, exact toast text and `adb logcat -s DeepSeekVoice`.
+> **Honest status:** UI flows, the ASR upload code and the Android build are tested, but the author's headless Android emulator provides **no microphone PCM frames**. Real-device microphone capture could not be validated in the author's environment and is still being hardened. If you hit an issue, please open an issue with your phone model, ROM/Android version, exact toast text and `adb logcat -s DeepSeekVoice`. Web-search request/event handling follows the official Web Tools documentation; the build environment had no user API key available for a live online API call.
 
 ## API mapping
 
@@ -91,6 +95,7 @@ Custom base URLs must support both `/chat/completions` and `/v1/tools/asr` (the 
 | Test connection | `GET {base}/models` |
 | Chat | `POST {base}/chat/completions` with `stream: true`; models `deepseek-chat`, `deepseek-reasoner` |
 | Speech-to-text | `POST {base}/v1/tools/asr` (or `{base}/tools/asr` if base ends with `/v1`), multipart field `file` |
+| Web search | `POST {base}/chat/completions` with `model: deepseek-flash`, `tools: [{"type":"deepseek_web_search"}]`, `thinking: {"type":"enabled"\|"disabled"}`, `stream: true` |
 
 Native `HttpURLConnection` handles SSE and uploads; no OkHttp/Retrofit. Errors have friendly Chinese messages for 400/401/402/403/404/408/413/422/429/5xx, timeouts, network and TLS failures.
 
@@ -115,7 +120,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1 -DebugBuild
 ```
 
-Outputs: `dist/DeepSeek-Voice-Lite-v1.1.2.apk` (or `dist/debug/DeepSeek-Voice-Lite-debug.apk`) plus size/SHA-256.
+Outputs: `dist/DeepSeek-Voice-Lite-v1.1.3.apk` (or `dist/debug/DeepSeek-Voice-Lite-debug.apk`) plus size/SHA-256.
 
 **Signing:** the repository does not contain the release keystore (`signing/` is gitignored). On first build the script generates a local development key with `keytool`. That new signature differs from the published APK signer, so locally built APKs cannot update the released APK in place (uninstall first). Never commit private keys or `signing/`.
 
@@ -128,7 +133,7 @@ npm install
 npm test
 ```
 
-- `tests/ui.test.cjs`: 12 Playwright-core UI tests (headless Chrome, 390×844 @2x mobile viewport): dark home/default voice, text composer, pending prompt without a key, hold/slide-cancel/send, haptic counts, mic permission flow, specific speech errors, DeepThink/Markdown/HTML sanitization, stop generation, API error/retry, history and 320px small screen. Set `CHROME_PATH` if Chrome is elsewhere. Screenshots go to gitignored `artifacts/`.
+- `tests/ui.test.cjs`: 13 Playwright-core UI tests (headless Chrome, 390×844 @2x mobile viewport): dark home/default voice, text composer, pending prompt without a key, hold/slide-cancel/send, haptic counts, mic permission flow, specific speech errors, DeepThink/Markdown/HTML sanitization, stop generation, API error/retry, history, 320px small screen, and web search: toggle, `deepseek-flash` label, native `webSearch` flag, live search status, citation de-duplication/URL filtering, source click, persistence, and restoring `deepseek-reasoner` when turned off. Set `CHROME_PATH` if Chrome is elsewhere. Screenshots go to gitignored `artifacts/`.
 - `tests/mock-bridge.cjs`, `tests/mock-api-server.cjs`: deterministic JS bridge mock and local HTTP server for `/models`, streaming chat, and `/v1/tools/asr` (validates WAV headers, duration, auth and multipart; 401/400 paths).
 - `tests/asr-client-test/com/deepseekvoice/lite/AsrClientIntegrationTest.java`: compiles the production `AsrClient`/`HttpErrors` on a JVM and performs real HTTP uploads against the mock server — 4 assertions pass.
 - `tests/emulator.e2e.cjs` + `tests/cdp-client.cjs`: Android 15 AOSP emulator E2E via WebView DevTools, real touch holds, encrypted key check, text input through real streaming backend, history and hardware back. The emulator has no PCM frames, so it asserts the friendly no-audio path instead.
@@ -141,7 +146,9 @@ Detailed test results, architecture, protocol tables and design rationale: [docs
 - ASR is billed by DeepSeek by audio duration; chat is billed by tokens. This project provides no free quota.
 - Custom gateways must support the ASR endpoint in addition to Chat Completions.
 - Each launch starts in voice mode; switching to text persists for the current process only.
-- Not a full official client: no web search, file/photo upload, voice calls, TTS, account sync or theme switching.
+- Web search requires the official `deepseek-flash` model and `deepseek_web_search` server tool; custom gateways must support them. If a gateway does not, simply turn the search toggle off.
+- Chat history is sent as plain text, without `server_tool_calls`/`signature`; earlier fetched pages are not rehydrated as hidden context (answers and source lists are kept, and the model can search again).
+- Not a full official client: no file/photo upload, voice calls, TTS, account sync or theme switching.
 - Local history caps: 60 conversations, 200 messages each; 40 latest messages sent as context; like/dislike is local-only.
 - UI copy is Chinese; ASR language detection is automatic.
 
@@ -151,7 +158,7 @@ Detailed test results, architecture, protocol tables and design rationale: [docs
 - [ ] Copyable capture diagnostics and a microphone self-test
 - [ ] English UI / UI language switch
 - [ ] Reply read-aloud (TTS)
-- [ ] Optional web search when/if a stable official API exists
+- [ ] Richer source cards and multi-turn search-context improvements
 - [ ] Optional light theme
 - [ ] GitHub Actions build/release pipeline
 - [ ] Better accessibility labels and keyboard navigation

@@ -39,6 +39,7 @@ Android Activity process (com.deepseekvoice.lite)
 ├── ApiClient.java
 │   ├── HttpURLConnection, /models test, /chat/completions with stream:true
 │   ├── parses SSE data: lines and forwards reasoning/content deltas
+│   ├── when webSearch=true: deepseek-flash + deepseek_web_search tool + thinking.type; parses server_tool_event/annotations → chatSearch
 │   └── handles cancel tokens, HTTP errors, retry-friendly error codes
 ├── SettingsRepository.java
 │   ├── validates/normalizes API base URL (HTTPS required except loopback in debug)
@@ -68,14 +69,27 @@ The JS UI is completely offline: Markdown and sanitization libraries are vendore
 
 ### Chat
 
-1. `web/app.js` builds the message list (newest 40 valid messages; streaming/empty messages excluded) and calls `AndroidBridge.startChat(requestId, messagesJson, thinking)`.
-2. `ApiClient` posts `{model: deepseek-chat|deepseek-reasoner, messages, stream: true}` with `Authorization: Bearer <decrypted key>`.
+1. `web/app.js` builds the message list (newest 40 valid messages; streaming/empty messages excluded) and calls `AndroidBridge.startChat(requestId, messagesJson, thinking, webSearch)`.
+2. `ApiClient` posts `{model: deepseek-chat|deepseek-reasoner, messages, stream: true}` with `Authorization: Bearer <decrypted key>` when search is off. When `webSearch` is on it posts `{model: "deepseek-flash", tools:[{"type":"deepseek_web_search"}], thinking:{"type":"enabled"|"disabled"}, messages, stream:true}` (see “Web search” below).
 3. SSE deltas are parsed on a worker thread. Events posted to JS:
    - `chatDelta` with `{requestId, kind:"content"|"reasoning", text}`
+   - `chatSearch` with search progress / citations (see below)
    - `chatDone` with `{requestId, finishReason}`
    - `chatError` with `{requestId, code, message}`
 4. JS updates the assistant message incrementally, re-renders Markdown through marked + DOMPurify, auto-follows the bottom, and saves local storage.
 5. The stop button calls `cancelChat(requestId)`; the HTTP connection is closed and the received partial content is kept, marked as stopped.
+
+### Web search (v1.1.3)
+
+1. The composer has a `联网搜索` toggle stored as `prefs.webSearch` and `state.webSearch`. The next request captures it in `activeRequest.webSearch` and the assistant message records `webSearch` plus `search:{searching,queries,sources}`.
+2. When `webSearch` is true, `ApiClient.startChat` uses **`deepseek-flash`** (the model that supports DeepSeek server web tools) and declares `tools: [{"type":"deepseek_web_search"}]`. `thinking.type` is `disabled` for regular web search or `enabled` for deep-thinking search (the existing DeepThink toggle); both behaviours are routed to the same `deepseek-flash` model. Clients never execute a tool.
+3. Streaming chunks may carry `choices[0].server_tool_event`:
+   - `call_started` → native emits `chatSearch {requestId, phase:"started", step, kind, actionType, queries?, url?}`
+   - `call_completed` → native emits `chatSearch {requestId, phase:"completed", step, kind, status, sources?, page?, errorCode?}`
+   - `step_reasoning_done` is ignored (reasoning text already streams through `chatDelta`).
+4. The final chunk's `delta.annotations` (`url_citation` entries) are converted to `chatSearch {requestId, phase:"citations", citations:[{url,title}]}` once per request. JS sanitizes URLs to http(s), de-dupes, caps queries at 12 and sources at 12, and stores them on the local assistant message.
+5. UI: `searchStatusHtml` shows live “正在联网搜索：query…” or “已联网搜索 · N 个来源”; `searchSourcesHtml` renders a numbered source list with clickable titles (delegated to `openUrl`). Search preference is restored from `prefs.webSearch`; persisted messages keep their sources and show them again in history.
+6. Integration contract: official docs — [Web Tools](https://api-docs.deepseek.com/zh-cn/guides/web_tools/). Custom gateways must support `deepseek-flash` and the server tool. History is still sent as plain text (no `server_tool_calls`/`signature`), so prior fetched pages are not rehydrated as hidden context.
 
 ### Voice (v1.1.2)
 
@@ -113,7 +127,7 @@ Rationale for ownership: calling `AudioRecord.stop()` from another thread while 
 | --- | --- |
 | `getBootstrap()`, `getRuntimeStatus()` | Initial settings/mic snapshot, runtime permission refresh |
 | `saveSettings(payloadJson)`, `startTest(requestId, rawKey, baseUrl)` | Persist config; test `/models` |
-| `startChat(requestId, messagesJson, thinking)`, `cancelChat(requestId)` | SSE chat and cancellation |
+| `startChat(requestId, messagesJson, thinking, webSearch)`, `cancelChat(requestId)` | SSE chat and cancellation; search flag selects `deepseek-flash` + `deepseek_web_search` |
 | `speechStart()`, `speechStop()`, `speechCancel(reason)` | Hold-to-talk lifecycle |
 | `requestMicPermission()`, `openAppSettings()`, `openSpeechSettings()` | Permission helpers |
 | `copyText(text)`, `shareText(text)`, `openUrl(url)` | WebView-safe clipboard/share/external link |
@@ -124,6 +138,7 @@ Native → JS events, delivered via `window.__native.handle(event, data)`:
 | Event | Payload |
 | --- | --- |
 | `chatDelta` | `{requestId, kind, text}` |
+| `chatSearch` | `{requestId, phase:"started" / "completed" / "citations", step?, kind?, actionType?, queries?, url?, status?, sources?, page?, errorCode?, citations?}` |
 | `chatDone` | `{requestId, finishReason}` |
 | `chatError` | `{requestId, code, message}` |
 | `speechFinal` | `{text, durationMs}` |
@@ -140,7 +155,7 @@ All events are posted to the UI thread with `webView.post(...)` and `evaluateJav
 | Location | Key / file | Content |
 | --- | --- | --- |
 | WebView localStorage | `dsw.voice.chats.v1` | Array of conversations: `{id,title,createdAt,updatedAt,messages:[...]}`; max 60 conversations, 200 messages each |
-| WebView localStorage | `dsw.voice.prefs.v1` | `{thinking, askedMic}` |
+| WebView localStorage | `dsw.voice.prefs.v1` | `{thinking, askedMic, webSearch}` |
 | SharedPreferences | `deepseek_voice_lite_prefs` | `api_base`, `api_key_ciphertext`, `api_key_iv` (ciphertext/IV only, no plaintext key) |
 | Android Keystore | app-generated AES key | decrypts API key; non-exportable |
 | Memory only | PCM buffer | released when session ends; never written to disk |
@@ -160,7 +175,7 @@ All events are posted to the UI thread with `webView.post(...)` and `evaluateJav
 
 Signing: no keystore is committed. On first build the script creates `signing/deepseek-voice-lite.jks` locally with `keytool` (alias `deepseekvoice`) and signs with it. Because the released APK is signed with the author's own key, locally built APKs have a different signature and cannot update the released APK in place. `signing/` is gitignored; do not commit it.
 
-Version numbers are at the top of `scripts/build-apk.ps1`: `$versionCode = 4`, `$versionName = '1.1.2'`.
+Version numbers are at the top of `scripts/build-apk.ps1`: `$versionCode = 5`, `$versionName = '1.1.3'`.
 
 Debug builds are `debuggable` and allow cleartext to loopback; they are only for local E2E testing. Release disables WebView debugging and cleartext.
 
@@ -168,7 +183,7 @@ Debug builds are `debuggable` and allow cleartext to loopback; they are only for
 
 | Layer | Tool | What it verifies |
 | --- | --- | --- |
-| Web UI | `tests/ui.test.cjs` (Playwright core, headless Chrome, 390×844 @2x, mobile/touch) | Dark home/default voice, text mode editing/sending, pending text after settings, hold/cancel/send, permission flow, specific speech/API errors, DeepThink/Markdown/sanitization, stop, retry, history, 320×640, haptic call count (exactly press+release) |
+| Web UI | `tests/ui.test.cjs` (Playwright core, headless Chrome, 390×844 @2x, mobile/touch) | Dark home/default voice, text mode editing/sending, pending text after settings, hold/cancel/send, permission flow, specific speech/API errors, DeepThink/Markdown/sanitization, web search toggle/request flags/live status/citations/persistence, stop, retry, history, 320×640, haptic call count (exactly press+release) |
 | Speech UI protocol | `tests/mock-bridge.cjs` | Deterministic fake `AndroidBridge` events for UI-only runs; counts speechStart/Stop/Cancel and haptic calls |
 | Native ASR upload | `tests/asr-client-test/.../AsrClientIntegrationTest.java` on JVM + `tests/mock-api-server.cjs` | Real HTTP multipart upload using production `AsrClient`/`HttpErrors`; mock validates WAV (PCM format, mono, 16 kHz, 16-bit, duration), 401/400 friendly messages, cancel handle |
 | Android E2E | `tests/emulator.e2e.cjs` + `tests/cdp-client.cjs` | Real Debug APK WebView over DevTools: bootstrap, `/models` test, Keystore save (no plaintext in shared prefs/localStorage), touch hold/listening UI, text insertion + real SSE, history + hardware back key; no-PCM emulator falls back to asserting the friendly error |
@@ -190,4 +205,4 @@ Test boundaries and known gaps are documented in README (“验证与状态”).
 - API key confidentiality is enforced by native boundary + Android Keystore. Debug logs and JS state never contain the plaintext key. A compromised device/OS or a malicious debug build is outside the threat model.
 - Audio is sent to the user-configured HTTPS API endpoint for transcription, and chat messages are sent to the chat endpoint. This is inherent to calling the API; nothing is sent elsewhere.
 - The app is not affiliated with DeepSeek; it does not bypass official rate limits, billing, authentication or access controls.
-- It is not an official DeepSeek client and does not implement official-only features such as account login, web search, file upload or voice calls.
+- It is not an official DeepSeek client and does not implement official-only features such as account login, file upload, voice calls or TTS. Web search only declares DeepSeek's server-side tool when the user enables it; it does not bypass rate limits or billing.

@@ -17,12 +17,13 @@
     conversations: [],
     currentId: null,
     thinking: false,
+    webSearch: false,
     inputMode: "voice",
     phase: "idle",
     activeRequest: null,
   };
 
-  const prefs = { thinking: false, askedMic: false };
+  const prefs = { thinking: false, askedMic: false, webSearch: false };
 
   const ui = {
     initialized: false,
@@ -95,6 +96,49 @@
 
   function cleanString(value, fallback) {
     return typeof value === "string" ? value : fallback || "";
+  }
+
+  function safeHttpUrl(raw) {
+    const value = String(raw == null ? "" : raw).trim();
+    if (!/^https?:\/\//i.test(value)) return "";
+    try {
+      const url = new URL(value);
+      if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+      return url.href;
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function ensureSearchState(message) {
+    if (!message.search || typeof message.search !== "object") {
+      message.search = { searching: false, queries: [], sources: [] };
+    }
+    if (!Array.isArray(message.search.queries)) message.search.queries = [];
+    if (!Array.isArray(message.search.sources)) message.search.sources = [];
+    return message.search;
+  }
+
+  function addSearchQuery(search, raw) {
+    const text = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim().slice(0, 200) : "";
+    if (!text || search.queries.length >= 12 || search.queries.includes(text)) return;
+    search.queries.push(text);
+  }
+
+  function addSearchSource(search, raw) {
+    if (!raw || typeof raw !== "object") return;
+    const url = safeHttpUrl(raw.url);
+    if (!url || search.sources.length >= 12 || search.sources.some((item) => item.url === url)) return;
+    const title = typeof raw.title === "string" && raw.title.trim() ? raw.title.trim().slice(0, 300) : url;
+    search.sources.push({ url, title });
+  }
+
+  function normalizeSearchState(raw) {
+    const search = { searching: false, queries: [], sources: [] };
+    if (!raw || typeof raw !== "object") return search;
+    if (Array.isArray(raw.queries)) raw.queries.forEach((query) => addSearchQuery(search, query));
+    if (Array.isArray(raw.sources)) raw.sources.forEach((source) => addSearchSource(search, source));
+    return search;
   }
 
   function normalizeSettings(raw) {
@@ -179,15 +223,17 @@
       const stored = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
       prefs.thinking = !!stored.thinking;
       prefs.askedMic = !!stored.askedMic;
+      prefs.webSearch = !!stored.webSearch;
     } catch (_) {
       prefs.thinking = false;
       prefs.askedMic = false;
+      prefs.webSearch = false;
     }
   }
 
   function savePrefs() {
     try {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ thinking: prefs.thinking, askedMic: prefs.askedMic }));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ thinking: prefs.thinking, askedMic: prefs.askedMic, webSearch: prefs.webSearch }));
     } catch (_) {
       /* preference persistence is best-effort */
     }
@@ -244,6 +290,8 @@
             stopped: !!rawMessage.stopped,
             error: null,
             model: typeof rawMessage.model === "string" ? rawMessage.model.slice(0, 60) : undefined,
+            webSearch: !!rawMessage.webSearch,
+            search: normalizeSearchState(rawMessage.search),
           };
           if (rawMessage.error && typeof rawMessage.error === "object") {
             message.error = {
@@ -377,6 +425,59 @@
     );
   }
 
+  function searchHost(url) {
+    try {
+      return new URL(url).hostname.replace(/^www\./i, "");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function searchStatusHtml(message) {
+    const search = message.search;
+    if (!search) return "";
+    const queries = Array.isArray(search.queries) ? search.queries : [];
+    const sources = Array.isArray(search.sources) ? search.sources : [];
+    const active = !!search.searching && message.status === "streaming";
+    if (!active && !queries.length && !sources.length) return "";
+    let text;
+    if (active) {
+      text = queries.length
+        ? "正在联网搜索：" + queries.slice(0, 2).join(" · ") + (queries.length > 2 ? " …" : "")
+        : "正在联网搜索…";
+    } else if (sources.length) {
+      text = "已联网搜索 · " + sources.length + " 个来源";
+    } else {
+      text = "已完成联网搜索";
+    }
+    return (
+      '<div class="search-status' + (active ? " is-active" : "") + '" role="status">' +
+        icon("globe") +
+        '<span class="search-status-text">' + escapeHtml(text) + "</span>" +
+      "</div>"
+    );
+  }
+
+  function searchSourcesHtml(message) {
+    const search = message.search;
+    if (!search || !Array.isArray(search.sources) || !search.sources.length) return "";
+    const items = search.sources.slice(0, 8).map((source) => {
+      const host = searchHost(source.url);
+      return (
+        "<li>" +
+          '<a href="' + escapeHtml(source.url) + '" rel="noopener noreferrer">' + escapeHtml(source.title || source.url) + "</a>" +
+          (host ? '<span class="search-source-host">' + escapeHtml(host) + "</span>" : "") +
+        "</li>"
+      );
+    }).join("");
+    return (
+      '<div class="search-sources" aria-label="网页来源">' +
+        '<div class="search-sources-title">' + icon("globe") + "<span>来源</span></div>" +
+        "<ol>" + items + "</ol>" +
+      "</div>"
+    );
+  }
+
   function errorTitle(code) {
     const value = String(code || "");
     if (value === "http_401" || value === "http_403") return "API Key 校验失败";
@@ -410,7 +511,7 @@
     const isLast = conversation.messages[conversation.messages.length - 1].id === message.id;
     const streaming = message.status === "streaming";
     const hasContent = !!(message.content && message.content.length);
-    let body = reasoningHtml(message);
+    let body = reasoningHtml(message) + searchStatusHtml(message);
 
     if (hasContent) {
       body += '<div class="markdown-body">' + renderMarkdown(message.content) + "</div>";
@@ -451,6 +552,8 @@
           (errorButtons ? '<div class="msg-error-actions">' + errorButtons + "</div>" : "") +
         "</div>";
     }
+
+    body += searchSourcesHtml(message);
 
     let actions = "";
     if (message.status === "done" && hasContent) {
@@ -696,7 +799,10 @@
 
     els.thinkToggle.classList.toggle("is-active", !!state.thinking);
     els.thinkToggle.setAttribute("aria-pressed", state.thinking ? "true" : "false");
-    els.modelTag.textContent = state.thinking ? "deepseek-reasoner" : "deepseek-chat";
+    els.searchToggle.classList.toggle("is-active", !!state.webSearch);
+    els.searchToggle.setAttribute("aria-pressed", state.webSearch ? "true" : "false");
+    els.thinkR1.hidden = !!state.webSearch;
+    els.modelTag.textContent = state.webSearch ? "deepseek-flash" : state.thinking ? "deepseek-reasoner" : "deepseek-chat";
     els.modelTag.classList.toggle("is-thinking", !!state.thinking);
     updateListeningPanel();
   }
@@ -1093,6 +1199,7 @@
       target.message.status = "error";
       target.message.error = { code: code || "error", message: message || "请求失败，请稍后重试。" };
       target.message.stopped = false;
+      ensureSearchState(target.message).searching = false;
     }
     state.activeRequest = null;
     ui.cancelPending = false;
@@ -1115,7 +1222,9 @@
       finishReason: null,
       stopped: false,
       error: null,
-      model: state.thinking ? "deepseek-reasoner" : "deepseek-chat",
+      model: state.webSearch ? "deepseek-flash" : state.thinking ? "deepseek-reasoner" : "deepseek-chat",
+      webSearch: !!state.webSearch,
+      search: { searching: false, queries: [], sources: [] },
     };
     conversation.messages.push(message);
     conversation.updatedAt = now;
@@ -1126,6 +1235,7 @@
       msgId: message.id,
       startedAt: Date.now(),
       thinking: !!state.thinking,
+      webSearch: !!state.webSearch,
       cancelRequested: false,
       cancelFallback: null,
     };
@@ -1137,7 +1247,7 @@
 
     let result = null;
     try {
-      result = parseJson(bridge.startChat(requestId, JSON.stringify(buildApiMessages(conversation)), !!state.thinking), null);
+      result = parseJson(bridge.startChat(requestId, JSON.stringify(buildApiMessages(conversation)), !!state.thinking, !!state.webSearch), null);
     } catch (_) {
       result = null;
     }
@@ -1230,6 +1340,7 @@
       target.message.status = "done";
       target.message.stopped = true;
       target.message.finishReason = "cancelled";
+      ensureSearchState(target.message).searching = false;
       if (target.message.reasoning && !target.message.reasoningMs) {
         target.message.reasoningMs = Date.now() - request.startedAt;
       }
@@ -1262,6 +1373,26 @@
     scheduleConversationSave();
   }
 
+  function onNativeChatSearch(data) {
+    const request = state.activeRequest;
+    if (!request || !data || data.requestId !== request.id) return;
+    const target = findRequestTargets(request);
+    if (!target.message || target.message.status !== "streaming") return;
+    const search = ensureSearchState(target.message);
+    if (data.phase === "started") {
+      search.searching = true;
+      if (Array.isArray(data.queries)) data.queries.forEach((query) => addSearchQuery(search, query));
+    } else if (data.phase === "completed") {
+      search.searching = false;
+      if (Array.isArray(data.sources)) data.sources.forEach((source) => addSearchSource(search, source));
+      if (data.page) addSearchSource(search, data.page);
+    } else if (data.phase === "citations") {
+      if (Array.isArray(data.citations)) data.citations.forEach((citation) => addSearchSource(search, citation));
+    }
+    scheduleStreamUpdate();
+    scheduleConversationSave();
+  }
+
   function scheduleStreamUpdate() {
     if (ui.streamRaf) return;
     ui.streamRaf = requestAnimationFrame(() => {
@@ -1283,6 +1414,7 @@
     const message = target.message;
     const conversation = target.conversation;
     if (message) {
+      ensureSearchState(message).searching = false;
       if (message.reasoning && !message.reasoningMs) message.reasoningMs = Date.now() - request.startedAt;
       if (message.status === "streaming") {
         const finishReason = typeof data.finishReason === "string" ? data.finishReason : request.cancelRequested ? "cancelled" : "stop";
@@ -1326,6 +1458,7 @@
     const message = target.message;
     const conversation = target.conversation;
     if (message) {
+      ensureSearchState(message).searching = false;
       if (message.reasoning && !message.reasoningMs) message.reasoningMs = Date.now() - request.startedAt;
       message.status = "error";
       message.error = {
@@ -1963,6 +2096,9 @@
       case "chatDelta":
         onNativeChatDelta(data);
         break;
+      case "chatSearch":
+        onNativeChatSearch(data);
+        break;
       case "chatDone":
         onNativeChatDone(data);
         break;
@@ -2061,7 +2197,7 @@
       "app", "headerTitle", "menuBtn", "menuNotice", "newChatBtn", "homeView", "apiSetupCard",
       "chatView", "messages", "scrollBottomBtn", "composer", "listeningPanel", "listeningKicker", "listeningHint", "listeningText",
       "voiceComposer", "textComposer", "toTextModeBtn", "toVoiceModeBtn", "textInput", "sendButton",
-      "talkButton", "talkIcon", "talkLabel", "talkSide", "thinkToggle", "modelTag", "drawerScrim", "drawer", "drawerCloseBtn",
+      "talkButton", "talkIcon", "talkLabel", "talkSide", "thinkToggle", "searchToggle", "thinkR1", "modelTag", "drawerScrim", "drawer", "drawerCloseBtn",
       "drawerNewChatBtn", "clearAllBtn", "historyList", "settingsBtn", "settingsEntryStatus", "settingsView", "settingsBackBtn",
       "settingsForm", "apiKeyInput", "apiKeyShell", "apiKeyError", "savedKeyNote", "toggleKeyVisibility", "getKeyBtn", "baseUrlInput",
       "baseUrlShell", "baseUrlError", "testResult", "testBtn", "saveBtn", "clearKeyBtn", "modalRoot", "toast",
@@ -2144,7 +2280,20 @@
       prefs.thinking = state.thinking;
       savePrefs();
       renderComposer();
-      showToast(state.thinking ? "已开启深度思考 · deepseek-reasoner" : "已切换为快速回答 · deepseek-chat");
+      showToast(
+        state.thinking
+          ? state.webSearch ? "已开启深度思考搜索 · deepseek-flash" : "已开启深度思考 · deepseek-reasoner"
+          : state.webSearch ? "已切换为联网搜索 · deepseek-flash" : "已切换为快速回答 · deepseek-chat"
+      );
+    });
+
+    els.searchToggle.addEventListener("click", () => {
+      if (isSpeechBusy()) return;
+      state.webSearch = !state.webSearch;
+      prefs.webSearch = state.webSearch;
+      savePrefs();
+      renderComposer();
+      showToast(state.webSearch ? "已开启联网搜索 · deepseek-flash" : "已关闭联网搜索");
     });
 
     els.talkButton.addEventListener("pointerdown", onTalkPointerDown);
@@ -2316,6 +2465,7 @@
     }
     loadPrefs();
     state.thinking = !!prefs.thinking;
+    state.webSearch = !!prefs.webSearch;
     createStateBanner();
     bindEvents();
     let bootData = null;

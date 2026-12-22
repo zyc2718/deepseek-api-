@@ -65,7 +65,7 @@ npm install
 npm test
 ```
 
-Set `CHROME_PATH` if Chrome is not in the default Windows location. Tests use `playwright-core` in headless mode, a 390×844 mobile viewport, a DOM-based mock bridge and a local mock API; screenshots go to the gitignored `artifacts/` directory. Currently 12 tests cover dark home/default voice, text mode, pending text without a key, hold/cancel/send, haptics count, permissions, specific speech errors, DeepThink/Markdown, stop, API error/retry, history, and a 320px small screen.
+Set `CHROME_PATH` if Chrome is not in the default Windows location. Tests use `playwright-core` in headless mode, a 390×844 mobile viewport, a DOM-based mock bridge and a local mock API; screenshots go to the gitignored `artifacts/` directory. Currently 13 tests cover dark home/default voice, text mode, pending text without a key, hold/cancel/send, haptics count, permissions, specific speech errors, web search toggle/status/citations/persistence, DeepThink/Markdown, stop, API error/retry, history, and a 320px small screen.
 
 ### Other test harnesses
 

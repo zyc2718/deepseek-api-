@@ -168,6 +168,8 @@ async function streamReply(req, res, body) {
     authorization: req.headers.authorization || "",
     model,
     stream: !!body.stream,
+    tools: Array.isArray(body.tools) ? body.tools : undefined,
+    thinking: body.thinking,
     messages,
   });
 
@@ -268,6 +270,7 @@ const server = http.createServer(async (req, res) => {
         data: [
           { id: "deepseek-chat", object: "model", owned_by: "deepseek" },
           { id: "deepseek-reasoner", object: "model", owned_by: "deepseek" },
+          { id: "deepseek-flash", object: "model", owned_by: "deepseek" },
         ],
       });
       return;

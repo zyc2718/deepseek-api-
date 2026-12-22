@@ -105,7 +105,7 @@ final class WebBridge {
     }
 
     @JavascriptInterface
-    public String startChat(String requestId, String messagesJson, boolean thinking) {
+    public String startChat(String requestId, String messagesJson, boolean thinking, boolean webSearch) {
         if (apiClient == null) {
             JSONObject result = new JSONObject();
             try {
@@ -117,7 +117,7 @@ final class WebBridge {
             }
             return result.toString();
         }
-        return apiClient.startChat(requestId, messagesJson, thinking).toString();
+        return apiClient.startChat(requestId, messagesJson, thinking, webSearch).toString();
     }
 
     @JavascriptInterface

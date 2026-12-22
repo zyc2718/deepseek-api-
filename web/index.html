@@ -21,6 +21,7 @@
       <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></symbol>
       <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M9 9v2a3 3 0 0 0 5.12 2.12M15 9.34V6a3 3 0 0 0-5.68-1.33M19 12a7 7 0 0 1-.11 1.23M5 12a7 7 0 0 0 11.79 5.06M12 19v3M9 22h6M3 3l18 18"/></symbol>
       <symbol id="i-think" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></symbol>
       <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
       <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
       <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
@@ -132,7 +133,11 @@
       <div class="composer-meta">
         <button id="thinkToggle" class="think-pill" type="button" aria-pressed="false">
           <svg class="icon think-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-think"/></svg>
-          <span>深度思考 <span class="think-r1">(R1)</span></span>
+          <span>深度思考 <span id="thinkR1" class="think-r1">(R1)</span></span>
+        </button>
+        <button id="searchToggle" class="think-pill search-pill" type="button" aria-pressed="false" title="联网搜索（deepseek-flash）">
+          <svg class="icon think-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-globe"/></svg>
+          <span>联网搜索</span>
         </button>
         <span id="modelTag" class="model-tag">deepseek-chat</span>
       </div>

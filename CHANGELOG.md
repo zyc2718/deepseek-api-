@@ -2,6 +2,28 @@
 
 All notable changes to DeepSeek Voice Lite. The project is an unofficial Android client and follows a simple semantic versioning scheme.
 
+## v1.1.3 — 2026-12-22
+
+### Added
+
+- **Web search toggle** in the composer meta row next to DeepThink. Preference is remembered locally.
+- Chat Completions requests can now use DeepSeek's server-side web tools: when search is enabled the app sends `model: deepseek-flash`, `tools: [{"type":"deepseek_web_search"}]` and `thinking: {"type":"enabled"|"disabled"}`. DeepThink off = regular web search with citations; DeepThink on = deep-thinking search. Turning search off restores `deepseek-chat` / `deepseek-reasoner`.
+- `ApiClient` parses streaming `server_tool_event` updates and final `annotations`, emitting a new `chatSearch` event to the WebView.
+- Assistant messages now display live “正在联网搜索：…” status, “已联网搜索 · N 个来源”, and a clickable source list. Sources are de-duplicated, non-http(s) URLs are rejected, and they are saved with local history.
+- New `/models` mock entry for `deepseek-flash` and extra chat mock logging for `tools` and `thinking`.
+
+### Changed
+
+- `WebBridge.startChat` now takes `(requestId, messagesJson, thinking, webSearch)`; JS passes both flags.
+- While search is enabled the model label shows `deepseek-flash` and the `(R1)` suffix is hidden because R1 is not the model used for web search.
+- UI test suite expanded to 13 tests, including web-search toggle, request flags, live search status, citation filtering/dedup, source click, local persistence, and restoring `deepseek-reasoner`.
+- Version bumped to 1.1.3 (versionCode 5). APK rebuilt and verified with v2+v3 signatures.
+
+### Notes
+
+- The web-search request/event format is implemented from the official Web Tools guide; no live DeepSeek API key was available in the build environment, so a real online search call was not executed during development. The UI protocol path is covered by tests and the native core compiles into the release APK.
+- Chat history still sends plain assistant text (no `server_tool_calls` / `signature`); source lists remain local display data and previous fetched pages are not rehydrated as hidden context.
+
 ## v1.1.2 — 2026-12-22
 
 ### Changed

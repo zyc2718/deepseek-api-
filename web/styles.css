@@ -3696,3 +3696,150 @@ a:focus-visible {
     font-size: 15.5px;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   Web search (deepseek-flash + deepseek_web_search server tool)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.search-pill {
+  flex-shrink: 0;
+}
+
+.search-pill.is-active .think-icon {
+  transform: none;
+}
+
+.search-pill.is-active {
+  color: #b3c5ff;
+  background: #13213a;
+  border-color: #314a80;
+}
+
+.search-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 9px;
+  padding: 0 2px;
+  color: #8995ad;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+.search-status .icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: #809aff;
+  stroke-width: 1.7;
+}
+
+.search-status.is-active {
+  color: #a8bbf0;
+}
+
+.search-status.is-active .icon {
+  animation: search-turn 3.2s linear infinite;
+}
+
+.search-status-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@keyframes search-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.search-sources {
+  margin: 14px 0 4px;
+  padding: 10px 12px 11px;
+  background: #0b0e14;
+  border: 1px solid #1d2330;
+  border-radius: 12px;
+}
+
+.search-sources-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  color: #7e899f;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+}
+
+.search-sources-title .icon {
+  width: 13px;
+  height: 13px;
+  color: #809aff;
+  stroke-width: 1.7;
+}
+
+.search-sources ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.search-sources li {
+  color: #6c778c;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.search-sources li::marker {
+  color: #5d6b91;
+  font-size: 11px;
+}
+
+.search-sources a {
+  color: #a8baf2;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.search-sources a:active {
+  color: #d2dcff;
+}
+
+.search-source-host {
+  margin-left: 5px;
+  color: #657086;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .search-sources a:hover {
+    color: #cad8ff;
+    text-decoration: underline;
+  }
+}
+
+@media (max-width: 360px) {
+  .composer-meta {
+    gap: 6px;
+  }
+
+  .composer-meta .think-pill {
+    gap: 4px;
+    padding: 0 8px 0 7px;
+    font-size: 11px;
+  }
+
+  #thinkR1 {
+    display: none;
+  }
+
+  .model-tag {
+    font-size: 10px;
+  }
+}

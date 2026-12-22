@@ -25,8 +25,10 @@ import javax.net.ssl.SSLException;
 
 /**
  * Minimal DeepSeek chat client implemented with HttpURLConnection.
- * It supports the two DeepSeek text models and streams replies back to the
- * WebView as chatDelta / chatDone / chatError events.
+ * It supports the DeepSeek text models and streams replies back to the
+ * WebView as chatDelta / chatSearch / chatDone / chatError events. When
+ * webSearch is enabled it uses deepseek-flash with the server-side
+ * deepseek_web_search tool (see the official Web Tools guide).
  */
 final class ApiClient {
     interface EventSink {
@@ -72,6 +74,7 @@ final class ApiClient {
     private static final class StreamState {
         boolean gotContent;
         boolean gotReasoning;
+        boolean citationsSent;
         String finishReason;
     }
 
@@ -110,7 +113,7 @@ final class ApiClient {
         return requestId != null && requestId.matches("[A-Za-z0-9_-]{1,96}");
     }
 
-    JSONObject startChat(String requestId, String messagesJson, boolean thinking) {
+    JSONObject startChat(String requestId, String messagesJson, boolean thinking, boolean webSearch) {
         if (!validRequestId(requestId)) {
             return errorObject("invalid_request", "请求标识无效，请重试。");
         }
@@ -155,7 +158,22 @@ final class ApiClient {
         }
         JSONObject body = new JSONObject();
         try {
-            body.put("model", thinking ? "deepseek-reasoner" : "deepseek-chat");
+            if (webSearch) {
+                // Web search is a server-side tool available on deepseek-flash.
+                // Explicitly toggle thinking so that "search" (off) and
+                // "deep search" (on) are both selected up-front.
+                body.put("model", "deepseek-flash");
+                JSONObject thinkingMode = new JSONObject();
+                thinkingMode.put("type", thinking ? "enabled" : "disabled");
+                body.put("thinking", thinkingMode);
+                JSONArray tools = new JSONArray();
+                JSONObject webSearchTool = new JSONObject();
+                webSearchTool.put("type", "deepseek_web_search");
+                tools.put(webSearchTool);
+                body.put("tools", tools);
+            } else {
+                body.put("model", thinking ? "deepseek-reasoner" : "deepseek-chat");
+            }
             body.put("messages", messages);
             body.put("stream", true);
         } catch (JSONException e) {
@@ -366,9 +384,100 @@ final class ApiClient {
                 state.gotContent = true;
                 emitDelta(handle, "content", content);
             }
+            JSONArray annotations = delta.optJSONArray("annotations");
+            if (annotations != null && annotations.length() > 0) {
+                emitCitations(handle, state, annotations);
+            }
+        }
+        JSONObject toolEvent = choice.optJSONObject("server_tool_event");
+        if (toolEvent != null) {
+            handleServerToolEvent(handle, toolEvent);
         }
         String finish = optionalText(choice, "finish_reason");
         if (finish != null) state.finishReason = finish;
+    }
+
+    /**
+     * Chat Completions streams search progress as choice.server_tool_event.
+     * Forward just enough display data (queries, URLs, sources, page titles)
+     * to the WebView; the actual searching/reading happens server-side.
+     */
+    private void handleServerToolEvent(RequestHandle handle, JSONObject event) {
+        String type = event.optString("type", "");
+        if (!"call_started".equals(type) && !"call_completed".equals(type)) return;
+        JSONObject call = event.optJSONObject("call");
+        if (call == null) return;
+        JSONObject data = new JSONObject();
+        try {
+            data.put("requestId", handle.id);
+            data.put("phase", "call_started".equals(type) ? "started" : "completed");
+            data.put("step", event.optInt("step", 0));
+            data.put("kind", call.optString("kind", ""));
+            data.put("tool", call.optString("type", ""));
+            JSONObject action = call.optJSONObject("action");
+            if (action != null) {
+                data.put("actionType", action.optString("type", ""));
+                JSONArray queries = action.optJSONArray("queries");
+                if (queries != null) data.put("queries", queries);
+                String url = optionalText(action, "url");
+                if (url != null) data.put("url", url);
+            }
+            if ("call_completed".equals(type)) {
+                data.put("status", call.optString("status", ""));
+                JSONArray sources = call.optJSONArray("sources");
+                if (sources != null) data.put("sources", sources);
+                JSONObject page = call.optJSONObject("page");
+                if (page != null) data.put("page", page);
+                JSONObject error = call.optJSONObject("error");
+                if (error != null) data.put("errorCode", error.optString("code", ""));
+            }
+        } catch (JSONException e) {
+            return;
+        }
+        emitChatSearch(handle, data);
+    }
+
+    /**
+     * The last chunk carries message.annotations with url_citation entries.
+     * There are no inline citation markers in Chat Completions content, so the
+     * app renders these as a "sources" list underneath the answer.
+     */
+    private void emitCitations(RequestHandle handle, StreamState state, JSONArray annotations) {
+        if (state.citationsSent) return;
+        JSONArray citations = new JSONArray();
+        for (int i = 0; i < annotations.length(); i++) {
+            JSONObject annotation = annotations.optJSONObject(i);
+            if (annotation == null || !"url_citation".equals(annotation.optString("type", ""))) continue;
+            JSONObject citation = annotation.optJSONObject("url_citation");
+            if (citation == null) continue;
+            String url = optionalText(citation, "url");
+            if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) continue;
+            JSONObject item = new JSONObject();
+            try {
+                item.put("url", url);
+                String title = optionalText(citation, "title");
+                if (title != null) item.put("title", title);
+            } catch (JSONException ignored) {
+                continue;
+            }
+            citations.put(item);
+        }
+        if (citations.length() == 0) return;
+        state.citationsSent = true;
+        JSONObject data = new JSONObject();
+        try {
+            data.put("requestId", handle.id);
+            data.put("phase", "citations");
+            data.put("citations", citations);
+        } catch (JSONException e) {
+            return;
+        }
+        emitChatSearch(handle, data);
+    }
+
+    private void emitChatSearch(RequestHandle handle, JSONObject data) {
+        if (handle.cancelled.get() || handle.finished.get()) return;
+        sink.emit("chatSearch", data);
     }
 
     private static String optionalText(JSONObject object, String key) {
