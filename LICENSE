@@ -19,10 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Third-party components (marked, DOMPurify, Nunito, Simple Icons and others)
-remain under their own licenses; see THIRD_PARTY_NOTICES.md and licenses/.
-"DeepSeek" and its whale logo are trademarks of their respective owner and
-are used only to identify the API/design this unofficial project targets.

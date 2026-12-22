@@ -7,6 +7,7 @@
 不依赖 Google 语音服务 · 不收集数据 · API Key 只存本机 · 完全开源
 
 [![GitHub stars](https://img.shields.io/github/stars/zyc2718/deepseek-api-?style=social)](https://github.com/zyc2718/deepseek-api-/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/zyc2718/deepseek-api-?color=4D6BFE)](https://github.com/zyc2718/deepseek-api-/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
 [![APK](https://img.shields.io/badge/APK-129%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
@@ -57,6 +58,8 @@
 | 签名 | APK Signature Scheme v2 + v3 |
 | 包名 | `com.deepseekvoice.lite` |
 | 权限 | `INTERNET`、`RECORD_AUDIO`（麦克风仅按住说话时使用） |
+
+也可以直接从 [GitHub Releases](https://github.com/zyc2718/deepseek-api-/releases/latest) 下载最新版 APK。本仓库 `dist/` 中的安装包与 Release 附件为同一文件。
 
 把 APK 传到手机后点开，按系统提示允许“安装未知应用”。首次启动会请求麦克风权限，选择“仅在使用应用时允许”即可。如果你装过更早的版本且签名一致，可以直接覆盖安装；如果提示签名不一致，请先卸载旧版再装（本地自行构建的 APK 使用新生成的密钥，见“从源码构建”）。
 

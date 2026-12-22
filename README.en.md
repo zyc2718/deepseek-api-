@@ -5,6 +5,7 @@
 No Google speech services · no analytics · API key encrypted on-device · open source
 
 [![GitHub stars](https://img.shields.io/github/stars/zyc2718/deepseek-api-?style=social)](https://github.com/zyc2718/deepseek-api-/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/zyc2718/deepseek-api-?color=4D6BFE)](https://github.com/zyc2718/deepseek-api-/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
 [![APK](https://img.shields.io/badge/APK-129%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.2.apk)
@@ -42,6 +43,8 @@ No Google speech services · no analytics · API key encrypted on-device · open
 - **Permissions**: `INTERNET`, `RECORD_AUDIO`
 
 Sideload the APK, allow installing unknown apps, grant microphone access on first use. Then open **API Settings**, paste your own [DeepSeek API key](https://platform.deepseek.com/api_keys), optionally tap **Test connection**, and **Save**. API usage and ASR audio-duration billing go to your DeepSeek account. The default API base is `https://api.deepseek.com`.
+
+The same APK is also attached to [GitHub Releases](https://github.com/zyc2718/deepseek-api-/releases/latest).
 
 ## Quick start
 
