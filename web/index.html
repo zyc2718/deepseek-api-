@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>DeepSeek 语音版</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-whale" viewBox="0 0 24 24">
+        <path d="M23.748 4.651c-.254-.124-.364.113-.512.233-.051.04-.094.09-.137.137-.372.397-.806.657-1.373.626-.829-.046-1.537.214-2.163.848-.133-.782-.575-1.248-1.247-1.548-.352-.155-.708-.311-.955-.65-.172-.24-.219-.509-.305-.774-.055-.16-.11-.323-.293-.35-.2-.031-.278.136-.356.276-.313.572-.434 1.202-.422 1.84.027 1.436.633 2.58 1.838 3.393.137.094.172.187.129.323-.082.28-.18.553-.266.833-.055.179-.137.218-.328.14a5.5 5.5 0 0 1-1.737-1.179c-.857-.828-1.631-1.743-2.597-2.46a12 12 0 0 0-.689-.47c-.985-.957.13-1.743.387-1.836.27-.098.094-.433-.778-.428-.872.003-1.67.295-2.687.685a3 3 0 0 1-.465.136 9.6 9.6 0 0 0-2.883-.101c-1.885.21-3.39 1.1-4.497 2.622C.082 8.776-.231 10.854.152 13.02c.403 2.284 1.568 4.175 3.36 5.653 1.857 1.533 3.997 2.284 6.438 2.14 1.482-.085 3.132-.284 4.994-1.86.47.234.962.328 1.78.398.629.058 1.235-.031 1.705-.129.735-.155.684-.836.418-.961-2.155-1.004-1.682-.595-2.112-.926 1.095-1.295 2.768-3.598 3.284-6.733.05-.346.115-.834.108-1.114-.004-.171.035-.238.23-.257a4.2 4.2 0 0 0 1.545-.475c1.397-.763 1.96-2.016 2.093-3.517.02-.23-.004-.467-.247-.588M11.58 18.168c-2.088-1.642-3.101-2.183-3.52-2.16-.39.024-.32.472-.234.763.09.288.207.487.371.74.114.167.192.416-.113.603-.673.416-1.842-.14-1.897-.168-1.361-.801-2.5-1.86-3.301-3.306-.775-1.393-1.225-2.888-1.299-4.482-.02-.385.094-.522.477-.592a4.7 4.7 0 0 1 1.53-.038c2.131.311 3.946 1.264 5.467 2.774.868.86 1.525 1.887 2.202 2.89.72 1.066 1.494 2.082 2.48 2.915.348.291.626.513.892.677-.802.09-2.14.109-3.055-.615zm1.001-6.44a.306.306 0 0 1 .415-.287.3.3 0 0 1 .113.074.3.3 0 0 1 .086.214c0 .17-.136.307-.308.307a.303.303 0 0 1-.306-.307m3.11 1.596c-.2.081-.4.151-.591.16a1.25 1.25 0 0 1-.798-.254c-.274-.23-.47-.358-.551-.758a1.7 1.7 0 0 1 .015-.588c.07-.327-.007-.537-.238-.727-.188-.156-.426-.199-.689-.199a.6.6 0 0 1-.254-.078.253.253 0 0 1-.114-.358 1 1 0 0 1 .192-.21c.356-.202.767-.136 1.146.016.352.144.618.408 1.001.782.392.451.462.576.685.915.176.264.336.536.446.848.066.194-.02.353-.25.45"/>
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7.5h16M4 12.5h10.5"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.3 10h.01M9.8 10h.01M13.3 10h.01M16.8 10h.01M8 14h8"/></symbol>
+      <symbol id="i-new-chat" viewBox="0 0 24 24"><path d="M20.5 14.5a1.8 1.8 0 0 1-1.8 1.8H9.2L4.2 20v-3.7H3.8A1.8 1.8 0 0 1 2 14.5V5.8A1.8 1.8 0 0 1 3.8 4h14.9a1.8 1.8 0 0 1 1.8 1.8Z"/><path d="M12 7.4v5.2M9.4 10h5.2"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></symbol>
+      <symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M9 9v2a3 3 0 0 0 5.12 2.12M15 9.34V6a3 3 0 0 0-5.68-1.33M19 12a7 7 0 0 1-.11 1.23M5 12a7 7 0 0 0 11.79 5.06M12 19v3M9 22h6M3 3l18 18"/></symbol>
+      <symbol id="i-think" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1.1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></symbol>
+      <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+      <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></symbol>
+      <symbol id="i-thumb-up" viewBox="0 0 24 24"><path d="M7 10v12M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></symbol>
+      <symbol id="i-thumb-down" viewBox="0 0 24 24"><path d="M17 14V2M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="3.5"/><path d="M10 13 20 3M16 7l3 3M14 9l2 2"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.16 3.19M6.61 6.61A17.8 17.8 0 0 0 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.39-1.61M9.88 9.88a3 3 0 1 0 4.24 4.24M2 2l20 20"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+      <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m8 12 2.7 2.7L16 9"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8Z"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L8 18l-4 1 1-4Z"/></symbol>
+      <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="app">
+    <header class="topbar">
+      <button id="menuBtn" class="icon-btn menu-btn" type="button" aria-label="打开历史会话" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        <span id="menuNotice" class="menu-notice" hidden></span>
+      </button>
+      <div class="topbar-center">
+        <h1 id="headerTitle" class="topbar-title">新对话</h1>
+      </div>
+      <button id="newChatBtn" class="icon-btn new-chat-btn" type="button" aria-label="新建对话">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-new-chat"/></svg>
+      </button>
+    </header>
+
+    <main class="main-area">
+      <section id="homeView" class="home-view" aria-label="新对话">
+        <div class="home-inner">
+          <div class="home-hero">
+            <div class="hero-logo" aria-hidden="true">
+              <svg class="whale" viewBox="0 0 24 24"><use href="#i-whale"/></svg>
+            </div>
+            <h2 class="hero-title">deepseek</h2>
+            <p class="hero-subtitle">按住说话，或切换到文字输入</p>
+            <button id="apiSetupCard" class="api-setup-link" type="button" hidden>连接 DeepSeek API</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="chatView" class="chat-view" aria-label="对话内容" hidden>
+        <div id="messages" class="messages" role="log" aria-label="对话消息"></div>
+        <button id="scrollBottomBtn" class="scroll-bottom-btn" type="button" aria-label="回到底部" hidden>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-down"/></svg>
+        </button>
+      </section>
+    </main>
+
+    <footer id="composer" class="composer">
+      <div id="listeningPanel" class="listening-panel" hidden aria-live="polite">
+        <div class="voice-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="listening-copy">
+          <div class="listening-head">
+            <span id="listeningKicker" class="listening-kicker">正在聆听</span>
+            <span id="listeningHint" class="listening-hint">上滑取消</span>
+          </div>
+          <p id="listeningText" class="listening-text">请开始说话…</p>
+        </div>
+      </div>
+
+      <div id="voiceComposer" class="composer-row">
+        <button id="toTextModeBtn" class="mode-switch-btn" type="button" aria-label="切换到文字输入" title="文字输入">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-keyboard"/></svg>
+        </button>
+        <button id="talkButton" class="talk-button" type="button" aria-label="按住说话，松开发送" aria-describedby="talkHint">
+          <span id="talkIcon" class="talk-icon" aria-hidden="true">
+            <svg class="icon" viewBox="0 0 24 24"><use href="#i-mic"/></svg>
+          </span>
+          <span id="talkLabel" class="talk-label">按住说话</span>
+          <span id="talkSide" class="talk-side" aria-hidden="true">
+            <span class="talk-side-text">松开发送</span>
+          </span>
+        </button>
+      </div>
+      <form id="textComposer" class="composer-row text-composer" hidden novalidate autocomplete="off">
+        <button id="toVoiceModeBtn" class="mode-switch-btn" type="button" aria-label="切换到语音输入" title="语音输入">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mic"/></svg>
+        </button>
+        <div class="text-entry-shell">
+          <textarea id="textInput" name="message" rows="1" maxlength="8000" placeholder="输入消息…" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="输入消息"></textarea>
+          <button id="sendButton" class="send-button" type="submit" aria-label="发送消息" disabled>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-send"/></svg>
+          </button>
+        </div>
+      </form>
+      <span id="talkHint" class="sr-only">按住按钮开始说话，松开后由 DeepSeek 识别并发送；按住时上滑可取消。也可以切换到文字输入。</span>
+
+      <div class="composer-meta">
+        <button id="thinkToggle" class="think-pill" type="button" aria-pressed="false">
+          <svg class="icon think-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-think"/></svg>
+          <span>深度思考 <span class="think-r1">(R1)</span></span>
+        </button>
+        <span id="modelTag" class="model-tag">deepseek-chat</span>
+      </div>
+    </footer>
+
+    <div id="drawerScrim" class="scrim" aria-hidden="true"></div>
+    <aside id="drawer" class="drawer" role="dialog" aria-modal="true" aria-label="历史会话" aria-hidden="true" inert>
+      <div class="drawer-head">
+        <div class="brand">
+          <svg class="brand-whale" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whale"/></svg>
+          <span class="brand-word">deepseek</span>
+          <span class="brand-badge">语音版</span>
+        </div>
+        <button id="drawerCloseBtn" class="icon-btn icon-btn-small" type="button" aria-label="关闭历史会话">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg>
+        </button>
+      </div>
+      <div class="drawer-top">
+        <button id="drawerNewChatBtn" class="drawer-new-chat" type="button">
+          <span class="drawer-new-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-plus"/></svg></span>
+          <span>新建对话</span>
+        </button>
+        <div class="drawer-section-head">
+          <span>历史会话</span>
+          <button id="clearAllBtn" class="text-btn subtle" type="button" hidden>清空全部</button>
+        </div>
+      </div>
+      <div id="historyList" class="drawer-body"></div>
+      <div class="drawer-foot">
+        <button id="settingsBtn" class="settings-entry" type="button">
+          <span class="settings-entry-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-key"/></svg></span>
+          <span class="settings-entry-copy">
+            <strong>API 设置</strong>
+            <small id="settingsEntryStatus">未配置 · 点击填写密钥</small>
+          </span>
+          <svg class="icon settings-entry-chevron" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </button>
+        <p class="drawer-note">非官方客户端 · 对话仅保存在本机</p>
+      </div>
+    </aside>
+
+    <section id="settingsView" class="settings-view" role="dialog" aria-modal="true" aria-label="API 设置" aria-hidden="true" inert>
+      <header class="settings-head">
+        <button id="settingsBackBtn" class="icon-btn" type="button" aria-label="返回">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+        </button>
+        <h2 class="settings-title">API 设置</h2>
+        <span class="settings-head-spacer" aria-hidden="true"></span>
+      </header>
+      <div class="settings-body">
+        <form id="settingsForm" novalidate autocomplete="off">
+          <div class="settings-intro">
+            <div class="settings-intro-mark" aria-hidden="true">
+              <svg class="whale" viewBox="0 0 24 24"><use href="#i-whale"/></svg>
+            </div>
+            <div>
+              <h3>连接 DeepSeek</h3>
+              <p>填入你自己的 API Key，开始语音与文字对话。</p>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="apiKeyInput">API Key</label>
+              <span id="savedKeyNote" class="saved-key" hidden></span>
+            </div>
+            <div id="apiKeyShell" class="input-shell">
+              <svg class="icon input-leading" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg>
+              <input id="apiKeyInput" name="apiKey" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="sk-..." aria-describedby="apiKeyHelp apiKeyError">
+              <button id="toggleKeyVisibility" class="input-trailing icon-btn-small" type="button" aria-label="显示 API Key">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg>
+              </button>
+            </div>
+            <p id="apiKeyHelp" class="field-help">密钥经系统安全存储加密后仅保存在本机。<button id="getKeyBtn" class="link-btn" type="button">获取 API Key<svg class="icon inline-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-external"/></svg></button></p>
+            <p id="apiKeyError" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="field">
+            <div class="field-label-row">
+              <label for="baseUrlInput">API 地址</label>
+              <span class="field-optional">可选</span>
+            </div>
+            <div id="baseUrlShell" class="input-shell">
+              <svg class="icon input-leading" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-link"/></svg>
+              <input id="baseUrlInput" name="baseUrl" type="url" inputmode="url" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="https://api.deepseek.com" aria-describedby="baseUrlHelp baseUrlError">
+            </div>
+            <p id="baseUrlHelp" class="field-help">留空使用官方地址；也可填写以 <code>/v1</code> 结尾的 DeepSeek 兼容地址。</p>
+            <p id="baseUrlError" class="field-error" role="alert" hidden></p>
+          </div>
+
+          <div class="model-note">
+            <div class="model-note-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><use href="#i-think"/></svg></div>
+            <p><strong>默认使用 deepseek-chat。</strong>开启“深度思考”时，会自动切换到 deepseek-reasoner 并展示推理过程。<br>按住说话会调用 DeepSeek 语音识别接口，按音频时长计费。</p>
+          </div>
+
+          <div id="testResult" class="test-result" role="status" hidden></div>
+
+          <div class="settings-actions">
+            <button id="testBtn" class="btn btn-secondary" type="button">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">测试连接</span>
+            </button>
+            <button id="saveBtn" class="btn btn-primary" type="submit">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">保存设置</span>
+            </button>
+          </div>
+          <button id="clearKeyBtn" class="clear-key-btn" type="button" hidden>移除已保存的密钥</button>
+        </form>
+
+        <div class="settings-disclaimer">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p>本应用是非官方客户端。API 与语音识别调用费用由你的 DeepSeek 账户承担；聊天记录与密钥只保存在这台设备上。</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="modalRoot" class="modal-root" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="marked.umd.js"></script>
+  <script src="purify.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

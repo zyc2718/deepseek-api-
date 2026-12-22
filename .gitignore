@@ -1,0 +1,20 @@
+# local build / test caches
+.tools/
+app/build/
+node_modules/
+artifacts/
+*.log
+*.tmp
+
+# IDE
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# never commit locally generated signing material
+signing/
+
+# debug builds and redundant source archives
+dist/debug/
+dist/*-source.zip
