@@ -647,7 +647,9 @@
     if (!next) return;
     enhanceRenderedContent(next);
     previous.replaceWith(next);
-    if (ui.autoFollow) scrollToBottom("auto");
+    // Never chase an answer that is still streaming: keep the viewport at the
+    // start position of the new answer until the user scrolls manually.
+    if (ui.autoFollow && !state.activeRequest) scrollToBottom("auto");
     requestAnimationFrame(updateScrollButton);
   }
 
@@ -1201,6 +1203,7 @@
       target.message.stopped = false;
       ensureSearchState(target.message).searching = false;
     }
+    ui.autoFollow = false;
     state.activeRequest = null;
     ui.cancelPending = false;
     state.phase = "idle";
@@ -1346,12 +1349,12 @@
       }
     }
     if (target.conversation) target.conversation.updatedAt = Date.now();
+    ui.autoFollow = false;
     state.activeRequest = null;
     ui.cancelPending = false;
     state.phase = "idle";
     saveConversationsNow();
     renderAll({ scroll: false });
-    if (ui.autoFollow) scrollToBottom("auto");
   }
 
   function onNativeChatDelta(data) {
@@ -1435,6 +1438,7 @@
       }
       if (conversation) conversation.updatedAt = Date.now();
     }
+    ui.autoFollow = false;
     state.activeRequest = null;
     ui.cancelPending = false;
     state.phase = "idle";
@@ -1443,7 +1447,6 @@
     renderComposer();
     if (ui.drawerOpen) renderDrawer();
     saveConversationsNow();
-    if (ui.autoFollow) scrollToBottom("auto");
   }
 
   function onNativeChatError(data) {
@@ -1468,6 +1471,7 @@
       message.stopped = false;
     }
     if (conversation) conversation.updatedAt = Date.now();
+    ui.autoFollow = false;
     state.activeRequest = null;
     ui.cancelPending = false;
     state.phase = "idle";
@@ -2432,7 +2436,7 @@
       sendTextMessage();
     });
     window.addEventListener("resize", () => {
-      if (!els.chatView.hidden && ui.autoFollow) {
+      if (!els.chatView.hidden && ui.autoFollow && !state.activeRequest) {
         requestAnimationFrame(() => scrollToBottom("auto"));
       }
     });

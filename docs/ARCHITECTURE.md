@@ -8,7 +8,7 @@ This document describes how **DeepSeek Voice Lite (unofficial)** is put together
 
 1. **Voice first, not an afterthought.** The home screen opens in voice mode. A single large hold-to-talk button is the primary interaction; text is the alternate mode.
 2. **Do not depend on the device's system speech recognizer.** Chinese OEM ROMs may lack Google services or expose no usable recognition service. Audio is captured locally and uploaded to DeepSeek's official speech-to-text API instead.
-3. **Small and auditable.** Pure Java + system WebView, no AndroidX, no Gradle, no native `.so`. The recreated APK is roughly 130 KB.
+3. **Small and auditable.** Pure Java + system WebView, no AndroidX, no Gradle, no native `.so`. The recreated APK is roughly 133 KB.
 4. **Quiet UI.** Pure black background, no suggestion cards, no promotional chips, no login or cloud sync.
 5. **Secrets stay native.** The API key is never sent to JavaScript in clear text. Chat data and preferences stay on the device.
 6. **Buildable without a heavyweight toolchain.** `aapt2`, `javac`, `d8`, `zipalign`, `apksigner` from an installed Android SDK are enough.
@@ -79,6 +79,10 @@ The JS UI is completely offline: Markdown and sanitization libraries are vendore
 4. JS updates the assistant message incrementally, re-renders Markdown through marked + DOMPurify, auto-follows the bottom, and saves local storage.
 5. The stop button calls `cancelChat(requestId)`; the HTTP connection is closed and the received partial content is kept, marked as stopped.
 
+### Streaming viewport
+
+Starting a request calls `renderAll({scroll:true})` once, which lands the view at the start of the new assistant message. `replaceMessageElement()` only follows the bottom when `ui.autoFollow && !state.activeRequest`; terminal handlers (`chatDone`, `chatError`, local cancel, immediate failure) set `ui.autoFollow=false` before clearing the active request and no longer call `scrollToBottom`. Window-resize auto-follow is also disabled while a request is active. The user can still scroll manually or press the jump-to-bottom button.
+
 ### Web search (v1.1.3)
 
 1. The composer has a `联网搜索` toggle stored as `prefs.webSearch` and `state.webSearch`. The next request captures it in `activeRequest.webSearch` and the assistant message records `webSearch` plus `search:{searching,queries,sources}`.
@@ -91,7 +95,7 @@ The JS UI is completely offline: Markdown and sanitization libraries are vendore
 5. UI: `searchStatusHtml` shows live “正在联网搜索：query…” or “已联网搜索 · N 个来源”; `searchSourcesHtml` renders a numbered source list with clickable titles (delegated to `openUrl`). Search preference is restored from `prefs.webSearch`; persisted messages keep their sources and show them again in history.
 6. Integration contract: official docs — [Web Tools](https://api-docs.deepseek.com/zh-cn/guides/web_tools/). Custom gateways must support `deepseek-flash` and the server tool. History is still sent as plain text (no `server_tool_calls`/`signature`), so prior fetched pages are not rehydrated as hidden context.
 
-### Voice (v1.1.2)
+### Voice (v1.1.4)
 
 1. JS `startHold()` sets `state.phase = "holding"` and calls `AndroidBridge.speechStart()`.
 2. `SpeechController.startSession()` (main thread) checks permission/key, creates a `Session`, starts a dedicated capture thread and schedules a 115-second cap. The capture thread:
@@ -100,9 +104,9 @@ The JS UI is completely offline: Markdown and sanitization libraries are vendore
    - reads 50 ms chunks with `READ_NON_BLOCKING` (sleeps 5 ms on 0);
    - if no frames arrive for 300 ms, releases that recorder and tries the next config;
    - once frames arrive, sets `session.sampleRate` and keeps that config for the rest of the utterance;
-   - on `stopRequested`, reads for at least 180 ms more (measured from when the capture thread notices the flag), then breaks out, stops/releases its own recorder.
+   - on `stopRequested`, reads for at least 80 ms more (measured from when the capture thread notices the flag), sets `session.drained`, then breaks out and stops/releases its own recorder in the background.
 3. JS `finishHold()` (on pointer release) calls `AndroidBridge.speechStop()` after optional cancel/too-short handling. Main posts `requestStopFor(session)`, which sets `stopRequested` and starts a finalizer thread. It deliberately does **not** call `AudioRecord.stop()` from main.
-4. Finalizer joins the capture thread (interrupting it after 2 s if needed), snapshots a synchronized copy of PCM bytes, checks duration, builds WAV with the actual sample rate and calls `AsrClient.transcribe(...)`.
+4. Finalizer waits only until `session.drained` (or at most 700 ms), snapshots a synchronized copy of PCM bytes, checks duration, builds WAV with the actual sample rate and calls `AsrClient.transcribe(...)`. It does **not** wait for the capture thread's native stop/release; those finish in parallel. `AsrClient` leaves a fully-consumed successful response on the HTTP keep-alive pool for reuse.
 5. HTTP flow: `POST {ASR endpoint}` with `Authorization: Bearer <key>`, `Content-Type: multipart/form-data; boundary=...`, body field `file` (`filename="speech.wav"`, `Content-Type: audio/wav`), 20 s connect / 120 s read timeout, response limited to 1 MiB. Success = non-empty `text` (trimmed), optional `duration_ms`.
 6. Event posted to JS: `speechFinal {text,durationMs}` → `submitPrompt(text)` as a normal user message. Failures emit `speechError {code,message}`. Code paths:
    - `permission`, `missing_key`, `audio` (can't open recorder / read error), `no_audio` (no PCM), `too_short` (< 50 ms), `http_<status>`, `timeout`, `network`, `ssl`, `parse`, `error`, `cancelled`.
@@ -131,7 +135,7 @@ Rationale for ownership: calling `AudioRecord.stop()` from another thread while 
 | `speechStart()`, `speechStop()`, `speechCancel(reason)` | Hold-to-talk lifecycle |
 | `requestMicPermission()`, `openAppSettings()`, `openSpeechSettings()` | Permission helpers |
 | `copyText(text)`, `shareText(text)`, `openUrl(url)` | WebView-safe clipboard/share/external link |
-| `haptic(kind)` | Haptic bridge (only called on press and release) |
+| `haptic(kind)` | Native one-shot `Vibrator` haptic bridge; JS calls it only on press and release, native disables WebView haptics and coalesces calls within 80 ms |
 
 Native → JS events, delivered via `window.__native.handle(event, data)`:
 
@@ -143,7 +147,7 @@ Native → JS events, delivered via `window.__native.handle(event, data)`:
 | `chatError` | `{requestId, code, message}` |
 | `speechFinal` | `{text, durationMs}` |
 | `speechError` | `{code, message}` |
-| `speechPartial` | Reserved / mock-only streaming transcript (not emitted by v1.1.2 native ASR) |
+| `speechPartial` | Reserved / mock-only streaming transcript (not emitted by native ASR) |
 | `micPermission` | `{granted, speechAvailable}` |
 | `settingsTestResult` | test result / error |
 | `hostResume` | app resumed |
@@ -175,7 +179,7 @@ All events are posted to the UI thread with `webView.post(...)` and `evaluateJav
 
 Signing: no keystore is committed. On first build the script creates `signing/deepseek-voice-lite.jks` locally with `keytool` (alias `deepseekvoice`) and signs with it. Because the released APK is signed with the author's own key, locally built APKs have a different signature and cannot update the released APK in place. `signing/` is gitignored; do not commit it.
 
-Version numbers are at the top of `scripts/build-apk.ps1`: `$versionCode = 5`, `$versionName = '1.1.3'`.
+Version numbers are at the top of `scripts/build-apk.ps1`: `$versionCode = 6`, `$versionName = '1.1.4'`.
 
 Debug builds are `debuggable` and allow cleartext to loopback; they are only for local E2E testing. Release disables WebView debugging and cleartext.
 
@@ -183,7 +187,7 @@ Debug builds are `debuggable` and allow cleartext to loopback; they are only for
 
 | Layer | Tool | What it verifies |
 | --- | --- | --- |
-| Web UI | `tests/ui.test.cjs` (Playwright core, headless Chrome, 390×844 @2x, mobile/touch) | Dark home/default voice, text mode editing/sending, pending text after settings, hold/cancel/send, permission flow, specific speech/API errors, DeepThink/Markdown/sanitization, web search toggle/request flags/live status/citations/persistence, stop, retry, history, 320×640, haptic call count (exactly press+release) |
+| Web UI | `tests/ui.test.cjs` (Playwright core, headless Chrome, 390×844 @2x, mobile/touch) | Dark home/default voice, text mode editing/sending, pending text after settings, hold/cancel/send, permission flow, specific speech/API errors, DeepThink/Markdown/sanitization, web search toggle/request flags/live status/citations/persistence, stop, retry, history, 320×640, haptic call count (exactly press+release), and streaming scroll (stays at answer start while output grows) |
 | Speech UI protocol | `tests/mock-bridge.cjs` | Deterministic fake `AndroidBridge` events for UI-only runs; counts speechStart/Stop/Cancel and haptic calls |
 | Native ASR upload | `tests/asr-client-test/.../AsrClientIntegrationTest.java` on JVM + `tests/mock-api-server.cjs` | Real HTTP multipart upload using production `AsrClient`/`HttpErrors`; mock validates WAV (PCM format, mono, 16 kHz, 16-bit, duration), 401/400 friendly messages, cancel handle |
 | Android E2E | `tests/emulator.e2e.cjs` + `tests/cdp-client.cjs` | Real Debug APK WebView over DevTools: bootstrap, `/models` test, Keystore save (no plaintext in shared prefs/localStorage), touch hold/listening UI, text insertion + real SSE, history + hardware back key; no-PCM emulator falls back to asserting the friendly error |

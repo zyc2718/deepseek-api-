@@ -724,6 +724,62 @@ async function run() {
       await context.close();
     });
 
+    await test("流式输出不自动下滚：视图停在回答开始位置", async () => {
+      const { context, page, errors } = await newApp(browser, { hasKey: true, micGranted: true, chatMode: "manual" });
+      const longAnswer = Array.from({ length: 70 }, (_, index) => "这是第 " + (index + 1) + " 段较长的历史回答，用来把会话滚动区域撑到超过一屏。").join("\n\n");
+      await typeAndSend(page, "先给我一段很长的回答", "button");
+      await page.waitForFunction(() => window.__mock.chatCalls.length === 1);
+      const firstId = await page.evaluate(() => window.__mock.chatCalls[0].id);
+      await page.evaluate(({ id, text }) => {
+        window.__mock.emit("chatDelta", { requestId: id, kind: "content", text });
+        window.__mock.emit("chatDone", { requestId: id, finishReason: "stop" });
+      }, { id: firstId, text: longAnswer });
+      await waitForChatDone(page, 1);
+      assert.ok(await page.locator("#messages").evaluate((el) => el.scrollHeight > el.clientHeight + 300), "first answer makes the message area scrollable");
+
+      await typeAndSend(page, "第二问：从这一段回答开始看", "button");
+      await page.waitForFunction(() => window.__mock.chatCalls.length === 2);
+      const secondId = await page.evaluate(() => window.__mock.chatCalls[1].id);
+      await page.waitForTimeout(120); // allow the one-time scroll to the new answer's start
+      const before = await page.locator("#messages").evaluate((el) => ({
+        top: el.scrollTop,
+        height: el.scrollHeight,
+        client: el.clientHeight,
+      }));
+      assert.ok(before.height - before.top - before.client < 72, "after sending, view starts at the new answer position near the bottom");
+
+      await page.evaluate(({ id }) => {
+        window.__mock.emit("chatDelta", { requestId: id, kind: "content", text: "这是第二段回答的开头。" });
+      }, { id: secondId });
+      await page.waitForFunction(() => Array.from(document.querySelectorAll(".message-row.assistant")).at(-1)?.innerText.includes("第二段回答的开头"));
+      const afterFirstChunk = await page.locator("#messages").evaluate((el) => el.scrollTop);
+      assert.ok(afterFirstChunk <= before.top + 1, "streaming the next text does not move the page down");
+
+      const more = "随后输出继续增长，但页面应该停留在回答开始的位置。\n\n" + Array.from({ length: 35 }, (_, index) => "追加内容 " + (index + 1)).join("\n\n");
+      await page.evaluate(({ id, text }) => {
+        window.__mock.emit("chatDelta", { requestId: id, kind: "content", text });
+      }, { id: secondId, text: more });
+      await page.waitForFunction(() => {
+        const rows = document.querySelectorAll(".message-row.assistant");
+        return rows.length >= 2 && rows[rows.length - 1].innerText.includes("追加内容 35");
+      });
+      const afterLongChunk = await page.locator("#messages").evaluate((el) => ({
+        top: el.scrollTop,
+        height: el.scrollHeight,
+        client: el.clientHeight,
+      }));
+      assert.ok(afterLongChunk.top <= before.top + 1, "growing output leaves the viewport at the answer start");
+      assert.ok(afterLongChunk.height - afterLongChunk.top - afterLongChunk.client > 200, "new output extends below the visible area without scrolling");
+      assert.equal(await page.locator("#scrollBottomBtn").isVisible(), true, "the manual jump-to-bottom button is offered");
+
+      await page.evaluate(({ id }) => window.__mock.emit("chatDone", { requestId: id, finishReason: "stop" }), { id: secondId });
+      await waitForChatDone(page, 2);
+      const afterDone = await page.locator("#messages").evaluate((el) => el.scrollTop);
+      assert.ok(afterDone <= before.top + 1, "completing the answer also does not jump to the bottom");
+      expectNoErrors(errors, "streaming scroll");
+      await context.close();
+    });
+
     await test("小屏 320×640：黑色主页无横向溢出，文字与设置可操作", async () => {
       const { context, page, errors } = await newApp(browser, { hasKey: false, micGranted: true }, { width: 320, height: 640 });
       const metrics = await page.evaluate(() => ({

@@ -7,10 +7,10 @@ No Google speech services · no analytics · API key encrypted on-device · open
 [![GitHub stars](https://img.shields.io/github/stars/zyc2718/deepseek-api-?style=social)](https://github.com/zyc2718/deepseek-api-/stargazers)
 [![Latest release](https://img.shields.io/github/v/release/zyc2718/deepseek-api-?color=4D6BFE)](https://github.com/zyc2718/deepseek-api-/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
-[![APK](https://img.shields.io/badge/APK-129%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.4.apk)
+[![APK](https://img.shields.io/badge/APK-133%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.4.apk)
 
-[Download APK](dist/DeepSeek-Voice-Lite-v1.1.3.apk) · [中文说明](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+[Download APK](dist/DeepSeek-Voice-Lite-v1.1.4.apk) · [中文说明](README.md) · [Architecture](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ![Home](docs/screenshots/home.png)
 
@@ -20,6 +20,8 @@ No Google speech services · no analytics · API key encrypted on-device · open
 
 - **Voice-first**: the big hold-to-talk button is the default. A keyboard button switches to a multi-line text composer; text mode is hidden until needed.
 - **Official DeepSeek speech-to-text, no Google dependency**: on release, the recording is wrapped as PCM WAV and uploaded to `POST https://api.deepseek.com/v1/tools/asr` with your DeepSeek API key. No `SpeechRecognizer`, no Play Services, no “no match” from a missing system recognizer.
+- **Faster voice turnaround (v1.1.4)**: the post-release drain is cut from 180 ms to 80 ms; uploading starts as soon as PCM is ready without waiting for slow `AudioRecord.stop()/release()`, and ASR requests reuse a keep-alive HTTP connection (no fresh TCP/TLS handshake each time). Cloud recognition time and network round-trip remain outside the client's control.
+- **Stable reading position**: sending a message scrolls once to the start of the new answer. Growing output, search status updates, reasoning panels and completion never auto-chase the bottom; use the manual jump-to-bottom button or scroll yourself.
 - **Quiet by design**: a black minimal home screen — just the whale, the wordmark, one hint and the composer. No “Try asking” cards, no API-ready chips, no ads, no analytics.
 - **DeepThink**: toggle `deepseek-reasoner`, see a collapsible reasoning panel, stream Markdown answers safely rendered through marked + DOMPurify.
 - **Web search**: toggle “联网搜索” next to DeepThink. It switches to `deepseek-flash` and declares DeepSeek's server-side `deepseek_web_search` tool: non-thinking mode gives web search with citations; thinking enabled gives deep-thinking search. The app shows live search status and clickable, de-duplicated source lists that persist with local history.
@@ -38,12 +40,12 @@ No Google speech services · no analytics · API key encrypted on-device · open
 
 ## Install
 
-- **Latest APK (v1.1.3, versionCode 5)**: [`dist/DeepSeek-Voice-Lite-v1.1.3.apk`](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
-- **Size**: 132,118 bytes (~129 KB)
-- **SHA-256**: `718581E2B5603A417FAA59267688AEEC733AA181095EA5B9909FFAD64E913456`
+- **Latest APK (v1.1.4, versionCode 6)**: [`dist/DeepSeek-Voice-Lite-v1.1.4.apk`](dist/DeepSeek-Voice-Lite-v1.1.4.apk)
+- **Size**: 136,214 bytes (~133 KB)
+- **SHA-256**: `FEBB5A6BB4063D05B7EFE321A0209A910C86A78728BD6BF93618E12DBE853C36`
 - **Requires**: Android 8.0+ (minSdk 26), targetSdk 35
 - **Signing**: APK Signature Scheme v2 + v3
-- **Permissions**: `INTERNET`, `RECORD_AUDIO`
+- **Permissions**: `INTERNET`, `RECORD_AUDIO`, `VIBRATE`
 
 Sideload the APK, allow installing unknown apps, grant microphone access on first use. Then open **API Settings**, paste your own [DeepSeek API key](https://platform.deepseek.com/api_keys), optionally tap **Test connection**, and **Save**. API usage and ASR audio-duration billing go to your DeepSeek account. The default API base is `https://api.deepseek.com`.
 
@@ -59,14 +61,14 @@ The same APK is also attached to [GitHub Releases](https://github.com/zyc2718/de
 6. Toggle **联网搜索** next to it: the model label becomes `deepseek-flash`; keep DeepThink on for deep-thinking search or off for regular web search. Answers show search status and a clickable source list. Turning search off restores the original chat models.
 7. History lives in the side drawer, grouped by day, locally on device.
 
-Haptics: exactly one tick on press and one on release; sliding or toggling DeepThink does not vibrate.
+Haptics (v1.1.4): a single native `Vibrator` one-shot (14 ms) per boundary, with WebView haptics disabled and duplicate calls within 80 ms coalesced — exactly one short pulse on press and one on release; moving/sliding/cancelling or toggling modes does not vibrate. The normal `VIBRATE` permission is added.
 
 ## How voice works
 
 ```
 hold talk
   → AudioRecord (mono, 16-bit PCM; MIC@16 kHz first, automatic fallback configs if no frames)
-  → on release the capture thread drains the buffer for ~180 ms, then stops/releases
+  → on release the capture thread drains the buffer for ~80 ms; PCM is uploaded immediately while native stop()/release() finishes in the background
   → RIFF/WAVE header built in memory (no audio files kept)
   → multipart/form-data, field `file`, filename `speech.wav`
   → POST {api}/v1/tools/asr  Authorization: Bearer <your key>
@@ -82,7 +84,7 @@ Custom base URLs must support both `/chat/completions` and `/v1/tools/asr` (the 
 ### Audio capture hardening (v1.1.2)
 
 - The capture thread exclusively creates, reads, stops and releases `AudioRecord`, avoiding cross-thread stop races.
-- `READ_NON_BLOCKING` reads; a 180 ms post-release drain keeps the tail; minimum valid audio is 50 ms.
+- `READ_NON_BLOCKING` reads; an 80 ms post-release drain keeps the tail; minimum valid audio is 50 ms. The finalizer starts the ASR upload as soon as the drain is complete, without waiting for AudioRecord.stop()/release(); ASR keeps HTTP connections alive for reuse.
 - If no PCM frames arrive within 300 ms, it tries up to eight source/rate combinations (MIC / VOICE_RECOGNITION / DEFAULT at 16, 44.1 and 48 kHz). Once data arrives, that configuration is kept for the whole utterance and the WAV header uses the real rate.
 - No PCM → no upload; the app shows a specific message instead of pretending recognition happened.
 
@@ -120,7 +122,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1 -DebugBuild
 ```
 
-Outputs: `dist/DeepSeek-Voice-Lite-v1.1.3.apk` (or `dist/debug/DeepSeek-Voice-Lite-debug.apk`) plus size/SHA-256.
+Outputs: `dist/DeepSeek-Voice-Lite-v1.1.4.apk` (or `dist/debug/DeepSeek-Voice-Lite-debug.apk`) plus size/SHA-256.
 
 **Signing:** the repository does not contain the release keystore (`signing/` is gitignored). On first build the script generates a local development key with `keytool`. That new signature differs from the published APK signer, so locally built APKs cannot update the released APK in place (uninstall first). Never commit private keys or `signing/`.
 
@@ -133,7 +135,7 @@ npm install
 npm test
 ```
 
-- `tests/ui.test.cjs`: 13 Playwright-core UI tests (headless Chrome, 390×844 @2x mobile viewport): dark home/default voice, text composer, pending prompt without a key, hold/slide-cancel/send, haptic counts, mic permission flow, specific speech errors, DeepThink/Markdown/HTML sanitization, stop generation, API error/retry, history, 320px small screen, and web search: toggle, `deepseek-flash` label, native `webSearch` flag, live search status, citation de-duplication/URL filtering, source click, persistence, and restoring `deepseek-reasoner` when turned off. Set `CHROME_PATH` if Chrome is elsewhere. Screenshots go to gitignored `artifacts/`.
+- `tests/ui.test.cjs`: 14 Playwright-core UI tests (headless Chrome, 390×844 @2x mobile viewport): dark home/default voice, text composer, pending prompt without a key, hold/slide-cancel/send, haptic counts, mic permission flow, specific speech errors, DeepThink/Markdown/HTML sanitization, stop generation, API error/retry, history, 320px small screen, web search, and streaming scroll — a long answer is sent, scrolls once to its start, then stays put while output grows and after completion; the manual jump-to-bottom button appears. Set `CHROME_PATH` if Chrome is elsewhere. Screenshots go to gitignored `artifacts/`.
 - `tests/mock-bridge.cjs`, `tests/mock-api-server.cjs`: deterministic JS bridge mock and local HTTP server for `/models`, streaming chat, and `/v1/tools/asr` (validates WAV headers, duration, auth and multipart; 401/400 paths).
 - `tests/asr-client-test/com/deepseekvoice/lite/AsrClientIntegrationTest.java`: compiles the production `AsrClient`/`HttpErrors` on a JVM and performs real HTTP uploads against the mock server — 4 assertions pass.
 - `tests/emulator.e2e.cjs` + `tests/cdp-client.cjs`: Android 15 AOSP emulator E2E via WebView DevTools, real touch holds, encrypted key check, text input through real streaming backend, history and hardware back. The emulator has no PCM frames, so it asserts the friendly no-audio path instead.
@@ -143,6 +145,7 @@ Detailed test results, architecture, protocol tables and design rationale: [docs
 ## Known limitations
 
 - Real-device microphone capture is not yet verified by the author; audio compatibility across OEM ROMs is the main ongoing work.
+- Voice latency is mostly DeepSeek ASR/network response time; the client-side waiting has been reduced (~80 ms drain, upload overlaps native stop/release, HTTP keep-alive) but cloud recognition cannot be sped up by the app.
 - ASR is billed by DeepSeek by audio duration; chat is billed by tokens. This project provides no free quota.
 - Custom gateways must support the ASR endpoint in addition to Chat Completions.
 - Each launch starts in voice mode; switching to text persists for the current process only.

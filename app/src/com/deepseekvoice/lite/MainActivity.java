@@ -14,9 +14,12 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.Settings;
 import android.util.Log;
-import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
@@ -50,6 +53,8 @@ public final class MainActivity extends Activity implements WebBridge.Host {
     private volatile boolean pageReady;
     private boolean backPending;
     private int backToken;
+    private long lastHapticAt;
+    private final Object hapticLock = new Object();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,6 +69,9 @@ public final class MainActivity extends Activity implements WebBridge.Host {
         webView.setVerticalScrollBarEnabled(false);
         webView.setHorizontalScrollBarEnabled(false);
         webView.setLongClickable(false);
+        // Suppress the WebView's own touch/long-press haptics. Talk-button
+        // feedback is emitted explicitly once on press and once on release.
+        webView.setHapticFeedbackEnabled(false);
         root.addView(webView, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
@@ -275,11 +283,27 @@ public final class MainActivity extends Activity implements WebBridge.Host {
     @Override
     public void haptic(final String kind) {
         runOnUiThread(() -> {
-            if (webView == null) return;
             // JS calls this exactly twice per talk gesture: once on press,
-            // once on release. Use a single-tick constant for both so each
-            // boundary produces only one short vibration.
-            webView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            // once on release. A single explicit one-shot with a short
+            // duplicate guard avoids stacked WebView/system haptic pulses.
+            final long now = SystemClock.uptimeMillis();
+            synchronized (hapticLock) {
+                if (now - lastHapticAt < 80L) return;
+                lastHapticAt = now;
+            }
+            try {
+                Vibrator vibrator;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    VibratorManager manager = (VibratorManager) getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                    vibrator = manager == null ? null : manager.getDefaultVibrator();
+                } else {
+                    vibrator = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+                }
+                if (vibrator == null || !vibrator.hasVibrator()) return;
+                vibrator.vibrate(VibrationEffect.createOneShot(14L, VibrationEffect.DEFAULT_AMPLITUDE));
+            } catch (Exception ignored) {
+                // Haptics are optional.
+            }
         });
     }
 

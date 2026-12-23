@@ -9,11 +9,11 @@
 [![GitHub stars](https://img.shields.io/github/stars/zyc2718/deepseek-api-?style=social)](https://github.com/zyc2718/deepseek-api-/stargazers)
 [![Latest release](https://img.shields.io/github/v/release/zyc2718/deepseek-api-?color=4D6BFE)](https://github.com/zyc2718/deepseek-api-/releases/latest)
 [![License](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
-[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
-[![APK](https://img.shields.io/badge/APK-129%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.3.apk)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](dist/DeepSeek-Voice-Lite-v1.1.4.apk)
+[![APK](https://img.shields.io/badge/APK-133%20KB-4D6BFE)](dist/DeepSeek-Voice-Lite-v1.1.4.apk)
 [![No telemetry](https://img.shields.io/badge/telemetry-none-success)](#隐私与安全)
 
-[📥 **下载 APK**](dist/DeepSeek-Voice-Lite-v1.1.3.apk) · [🚀 快速开始](#快速开始) · [📸 界面截图](#界面) · [🛠 从源码构建](#从源码构建) · [⭐ **点个 Star**](https://github.com/zyc2718/deepseek-api-/stargazers)
+[📥 **下载 APK**](dist/DeepSeek-Voice-Lite-v1.1.4.apk) · [🚀 快速开始](#快速开始) · [📸 界面截图](#界面) · [🛠 从源码构建](#从源码构建) · [⭐ **点个 Star**](https://github.com/zyc2718/deepseek-api-/stargazers)
 
 <img src="docs/screenshots/home.png" width="310" alt="DeepSeek 语音版黑色极简首页">
 
@@ -33,8 +33,15 @@
 - 💡 **深度思考 (R1)**：一键切换 `deepseek-reasoner`，可折叠的推理过程面板，不把思考内容污染到下一轮对话。
 - 🌐 **联网搜索**：底部新增“联网搜索”开关。开启后使用 `deepseek-flash` + DeepSeek 官方 `deepseek_web_search` 服务端工具；关闭思考是联网搜索并附引用，开启思考则是深度思考搜索。回答会显示搜索状态、可点击的来源列表，并随本地历史保存。
 - 🔐 **安全且无遥测**：API Key 经 Android Keystore AES-256-GCM 加密后才落盘，不回传 JavaScript；聊天记录只存在本机；没有后端、没有账号、没有统计 SDK。
-- 🪶 **轻得离谱**：纯 Java + 系统 WebView，没有 `.so`，不限 CPU 架构，APK 只有 **约 129 KB**；构建也不依赖 Gradle。
+- 🪶 **轻得离谱**：纯 Java + 系统 WebView，没有 `.so`，不限 CPU 架构，APK 只有 **约 133 KB**；构建也不依赖 Gradle。
 - 📖 **完整源码与测试**：UI 回归、ASR 上传集成测试、Android 模拟器 E2E、模拟 API 服务全部在仓库里。
+
+## v1.1.4 更新
+
+- ⚡ **语音识别提速**：松手后的硬件缓冲排空从 180ms 降到 80ms；PCM 一就绪立即开始上传，不再等待可能很慢的 `AudioRecord.stop()/release()`；ASR 上传复用 HTTP keep-alive 连接，省去重复 TCP + TLS 握手。整体识别时间仍主要取决于上传网络与 DeepSeek ASR 服务端，客户端已去掉多余等待。
+- 🧘 **输出时页面不再追底**：发送后只滚动一次到新回答的开始位置；流式输出越来越长、深度思考展开、联网搜索状态刷新以及回答完成时，视图都停在原位置，不再自动向下跳。需要看末尾时点右下角“回到底部”或手动上滑。用户主动滚动、切换会话等操作保持原样。
+- 📳 **按住说话的触感**：改用原生 `Vibrator` 单次短震（14ms），关闭 WebView 自带触感，并合并 80ms 内的重复调用——**按下 1 下，松开 1 下**，按住移动/取消/切换搜索或深度思考都不再额外震动。新增普通权限 `VIBRATE`（无系统弹窗）。
+- 其他界面、文字输入、联网搜索、DeepSeek ASR、历史、安全逻辑均不变。
 
 ## 界面
 
@@ -50,17 +57,17 @@
 
 ## 下载
 
-**最新版本：v1.1.3**（versionCode 5）
+**最新版本：v1.1.4**（versionCode 6）
 
 | 项目 | 值 |
 | --- | --- |
-| 安装包 | [`dist/DeepSeek-Voice-Lite-v1.1.3.apk`](dist/DeepSeek-Voice-Lite-v1.1.3.apk) |
-| 大小 | 132,118 字节（约 129 KB） |
-| SHA-256 | `718581E2B5603A417FAA59267688AEEC733AA181095EA5B9909FFAD64E913456` |
+| 安装包 | [`dist/DeepSeek-Voice-Lite-v1.1.4.apk`](dist/DeepSeek-Voice-Lite-v1.1.4.apk) |
+| 大小 | 136,214 字节（约 133 KB） |
+| SHA-256 | `FEBB5A6BB4063D05B7EFE321A0209A910C86A78728BD6BF93618E12DBE853C36` |
 | 系统要求 | Android 8.0+（minSdk 26），targetSdk 35 |
 | 签名 | APK Signature Scheme v2 + v3 |
 | 包名 | `com.deepseekvoice.lite` |
-| 权限 | `INTERNET`、`RECORD_AUDIO`（麦克风仅按住说话时使用） |
+| 权限 | `INTERNET`、`RECORD_AUDIO`（麦克风仅按住说话时使用）、`VIBRATE`（按住/松开各一次轻震动） |
 
 也可以直接从 [GitHub Releases](https://github.com/zyc2718/deepseek-api-/releases/latest) 下载最新版 APK。本仓库 `dist/` 中的安装包与 Release 附件为同一文件。
 
@@ -100,7 +107,7 @@
 - [x] 纯黑主题，状态栏/导航栏同步暗色；适配 320×640 小屏
 - [x] 无广告、无统计、无登录、无云端账号
 - [x] 离线内置 marked / DOMPurify / Nunito，不依赖 CDN
-- [x] 完整测试：界面 13 项、ASR 上传集成 4 项、模拟器 E2E 5 组
+- [x] 完整测试：界面 14 项、ASR 上传集成 4 项、模拟器 E2E 5 组
 
 ## 语音识别：怎么工作
 
@@ -109,7 +116,7 @@
   └─ AudioRecord 采集：单声道、16-bit PCM
        ├─ 默认 MIC @ 16 kHz
        ├─ 300ms 内无 PCM 帧时自动切换：MIC@44.1k / VOICE_RECOGNITION / DEFAULT / 48k
-       └─ 松开后由采集线程继续排空硬件缓冲 180ms，再停止并释放录音器
+       └─ 松开后由采集线程继续排空硬件缓冲 80ms，PCM 就绪立即上传；AudioRecord.stop()/release() 在后台完成
   └─ 内存中封装 44 字节 RIFF/WAVE 头（按实际采样率写，不落盘）
   └─ multipart/form-data 的 `file` 字段（speech.wav）
        POST {ASR 地址}
@@ -132,7 +139,7 @@
 - 独立采集线程**独占** `AudioRecord` 的创建、读取、停止与释放，避免主线程停止正在读取的录音器；
 - 改用 `READ_NON_BLOCKING`，不会因阻塞读取卡住或丢掉尾音；
 - 300ms 内无数据时自动尝试 8 种音源 / 采样率组合，拿到数据后锁定该配置直到说完；
-- 松手后 180ms 排空缓冲，最小有效音频 50ms；
+- 松手后 80ms 排空缓冲，最小有效音频 50ms；PCM 就绪后立即开始上传，不再等待慢速的 `AudioRecord.stop()` / `release()`；ASR 上传复用 HTTP keep-alive 连接，避免每次重新做 TCP/TLS 握手；
 - 完全无 PCM 时不会上传空文件，会提示“没有录到声音，请检查麦克风是否被其他应用占用，或改用文字输入。”
 
 > **诚实说明**：作者使用的无头 Android 模拟器不提供麦克风 PCM 帧，因此**没能在真实手机麦克风上验证最终转写效果**；UI 流程、ASR 上传代码与 Android 构建已分别验证（见 [验证与状态](#验证与状态)）。不同厂商 ROM 的麦克风采集仍可能有个体差异，欢迎在 Issues 中带上机型、ROM、Android 版本与提示文字反馈。
@@ -221,7 +228,7 @@ app/
     HttpErrors.java         共用友好错误文案
 web/                        HTML / CSS / JS + 离线 marked、DOMPurify、Nunito
 scripts/build-apk.ps1       无 Gradle 的 APK 构建脚本
-tests/                      13 项界面回归、mock bridge/API、模拟器 E2E
+tests/                      14 项界面回归、mock bridge/API、模拟器 E2E
 tests/asr-client-test/      ASR 上传代码的 JVM 集成测试
 docs/ARCHITECTURE.md        架构、协议、安全与测试说明
 docs/screenshots/           暗色界面截图
@@ -245,7 +252,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1 -Deb
 
 输出：
 
-- `dist/DeepSeek-Voice-Lite-v1.1.3.apk`
+- `dist/DeepSeek-Voice-Lite-v1.1.4.apk`
 - `dist/debug/DeepSeek-Voice-Lite-debug.apk`（`-DebugBuild`）
 - 终端会打印字节数与 SHA-256。
 
@@ -253,7 +260,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1 -Deb
 
 如需固定使用自己的签名（长期升级同一安装），可在构建前设置 `DSW_KEYSTORE`、`DSW_KEYSTORE_PASSWORD`、`DSW_KEY_ALIAS`、`DSW_KEY_PASSWORD` 环境变量。脚本不会把这些值写入仓库或 APK 日志。
 
-**版本号** 在 `scripts/build-apk.ps1` 顶部（`$versionCode = 5`、`$versionName = '1.1.3'`）。脚本输出 v2+v3 签名并通过 `apksigner verify` 自检。
+**版本号** 在 `scripts/build-apk.ps1` 顶部（`$versionCode = 6`、`$versionName = '1.1.4'`）。脚本输出 v2+v3 签名并通过 `apksigner verify` 自检。
 
 ### 运行测试
 
@@ -261,7 +268,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-apk.ps1 -Deb
 
 ```bash
 npm install
-npm test                 # 13 项 UI 回归（无头 Chrome，390×844 手机视口）
+npm test                 # 14 项 UI 回归（无头 Chrome，390×844 手机视口）
 ```
 
 `playwright-core` 从 npm 或本地 `.tools/webtest/node_modules` 解析；在 Windows 上默认使用 `C:\Program Files\Google\Chrome\Application\chrome.exe`。测试过程中的截图写入已忽略的 `artifacts/` 目录。
@@ -277,12 +284,13 @@ npm test                 # 13 项 UI 回归（无头 Chrome，390×844 手机视
 <details>
 <summary><b>展开查看验证详情与诚实说明</b></summary>
 
-- **UI 回归**：v1.1.3 的 13 项无头 Chrome 测试全部通过，包括原有的默认语音模式、文字编辑/发送、无 Key 提示、按住与上滑取消、权限、具体错误提示、深度思考/Markdown、停止、API 错误重试、历史、320px 小屏、按下/松开各一次震动，以及新增的联网搜索测试：开关、`deepseek-flash` 标签、传给原生的 `webSearch` 参数、实时搜索状态、引用去重与安全 URL 过滤、来源点击、本地持久化、关闭后恢复 `deepseek-reasoner`。
+- **UI 回归**：v1.1.4 的 14 项无头 Chrome 测试全部通过，包括原有的默认语音模式、文字编辑/发送、无 Key 提示、按住与上滑取消、权限、具体错误提示、深度思考/Markdown、停止、API 错误重试、历史、320px 小屏、按下/松开各一次震动、联网搜索测试，以及新增的“流式输出不自动下滚”测试：长回答发送后停在回答开始位置，输出持续增长与完成时都不自动追到底部，仅在用户主动滚动或点击按钮时才回到底部。
 - **ASR 上传**：4 项 JVM 集成断言通过：2 秒 16kHz WAV multipart 上传 → 文本 + duration；401 → 友好 Key 提示；400 → 友好请求错误；取消句柄不发起请求。v1.1.2 仅扩展了采样率回退，`AsrClient` 未改。
 - **Android 15 模拟器 E2E**：5 组通过（API 测试/Keystore 加密保存、真实触摸按住说话 UI、文字输入真实流式回复、历史抽屉 + 硬件返回键、暗色首页）。模拟器为 AOSP x86_64，无 Google 服务。
 - **尚未验证的部分**：该无头模拟器的麦克风接口不返回任何 PCM 帧（尝试了 `winaudio`、host microphone 与多种音源），因此真机上的完整“说话 → 转写 → 回复”仍需实际设备确认。v1.1.2 的采集重写已编译进 APK 并通过签名校验，但作者没有可用真机做最终声学验证。
 - **联网搜索**：`ApiClient` 已按官方 [Web Tools 文档](https://api-docs.deepseek.com/zh-cn/guides/web_tools/)实现 Chat Completions 请求格式（`deepseek-flash` + `tools:[{"type":"deepseek_web_search"}]` + `thinking.type`），并解析 `server_tool_event`/`annotations`；已编译进 Release 并通过签名校验。当前环境没有可用的用户 DeepSeek API Key，因此**未对真实线上搜索发起通话级实测**；请求与事件映射按官方文档实现，并有 UI 协议级测试覆盖。
-- **发布包**：Release APK 132,118 字节，versionCode 5 / versionName 1.1.3，minSdk 26 / targetSdk 35 / 非 debuggable，v2+v3 签名有效。
+- **发布包**：Release APK 136,214 字节，versionCode 6 / versionName 1.1.4，minSdk 26 / targetSdk 35 / 非 debuggable，v2+v3 签名有效；`aapt2` 确认权限为 `INTERNET`、`RECORD_AUDIO`、`VIBRATE`；`apksigner verify` 确认 v2+v3 签名有效。
+- **v1.1.4 修复的验证**：ASR 客户端 4 项宿主集成测试继续通过（复用连接后上传、401、400、取消均正常）；14 项界面测试通过。语音总延迟中，本应用控制的松手后排空等待已从约 180ms 降到约 80ms，并让上传与原生停止/释放并行、复用 ASR 连接；DeepSeek 服务端识别耗时和网络往返无法由客户端消除。震动现由原生 `Vibrator` 单次短震完成（14ms，80ms 内重复调用合并），并关闭 WebView 自带触感；仍为按下 1 次、松开 1 次。
 - **测试脚本不是装饰**：`tests/` 中的 UI 测试、mock bridge、mock API、CDP 客户端和模拟器脚本都可以在仓库中复现实验。
 
 如果你在真机上遇到语音不可用：请附上手机型号、ROM/Android 版本、应用版本号、出现的精确提示文字，以及（如果可能）`adb logcat -s DeepSeekVoice` 的日志。这是目前最有价值的贡献。
@@ -351,10 +359,10 @@ npm test                 # 13 项 UI 回归（无头 Chrome，390×844 手机视
 - **Text when you want it**: tap the keyboard icon to switch to a multi-line text composer; Enter sends, Shift+Enter inserts a newline.
 - **DeepThink**: toggle `deepseek-reasoner` with a collapsible reasoning panel; streaming Markdown answers.
 - **Private & secure**: your API key is encrypted with Android Keystore AES-256-GCM and never exposed to JavaScript; no analytics, no ads, no backend.
-- **Tiny**: pure Java + system WebView, no native libs, ~129 KB APK (Android 8+). Build without Gradle.
+- **Tiny**: pure Java + system WebView, no native libs, ~133 KB APK (Android 8+). Build without Gradle.
 - **Bring your own key**: DeepSeek API usage (chat tokens and ASR audio duration) is billed to your account.
 
-[Download the APK](dist/DeepSeek-Voice-Lite-v1.1.3.apk) · [Architecture notes](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [中文说明](README.md)
+[Download the APK](dist/DeepSeek-Voice-Lite-v1.1.4.apk) · [Architecture notes](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [中文说明](README.md)
 
 > **Status note:** UI, ASR upload code and Android builds are tested; real-device microphone capture is still being validated across OEM ROMs (our headless emulator provides no PCM frames). Bug reports with phone model, ROM version and the exact toast message are very welcome. If this project helps you, please consider leaving a ⭐!
 

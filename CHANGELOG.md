@@ -2,6 +2,17 @@
 
 All notable changes to DeepSeek Voice Lite. The project is an unofficial Android client and follows a simple semantic versioning scheme.
 
+## v1.1.4 — 2026-12-23
+
+### Changed
+
+- **Faster voice recognition path**: cut the post-release capture drain from 180 ms to 80 ms. The finalizer waits only for a `drained` signal (bounded by 700 ms) and starts building/uploading the WAV immediately while the capture thread's `AudioRecord.stop()/release()` finishes in the background.
+- `AsrClient` now leaves a completely consumed successful response on the JVM's HTTP keep-alive pool instead of calling `disconnect()` every time, avoiding a new TCP/TLS handshake for subsequent ASR requests. Error/cancel paths still disconnect.
+- **No auto-scroll while an answer streams**: the app scrolls once to the start of the new answer when sending; stream deltas, search status, reasoning panel updates and completion no longer chase the bottom. Manual scrolling and the jump-to-bottom button still work.
+- **Haptics**: talk-button feedback now uses an explicit native `Vibrator.vibrate(VibrationEffect.createOneShot(14 ms))` at press and release, disables WebView's built-in touch haptics (`setHapticFeedbackEnabled(false)`), and coalesces duplicate calls within 80 ms. This removes stacked/double pulses; still exactly one short pulse on press and one on release. Adds the normal `VIBRATE` permission (no runtime prompt).
+- UI test suite expanded to 14 tests (new streaming-scroll test). Version bumped to 1.1.4 (versionCode 6). APK rebuilt at 136,214 bytes, SHA-256 `FEBB5A6BB4063D05B7EFE321A0209A910C86A78728BD6BF93618E12DBE853C36`, verified with v2+v3 signatures.
+- Host ASR integration tests re-run after the keep-alive change: WAV multipart upload, 401, 400 and cancel all still pass.
+
 ## v1.1.3 — 2026-12-22
 
 ### Added

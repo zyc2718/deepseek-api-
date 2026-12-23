@@ -32,7 +32,7 @@ Voice capture is the hardest part to get right across Android devices. Please in
 
 ### Known voice status
 
-- v1.1.2 uses a dedicated capture thread, non-blocking reads, a 180 ms post-release drain and automatic fallback across 8 source/rate configurations.
+- v1.1.4 uses a dedicated capture thread, non-blocking reads, an 80 ms post-release drain, automatic fallback across 8 source/rate configurations, early upload while native stop/release finishes, and HTTP keep-alive connection reuse for ASR.
 - UI, ASR upload code, Android build, API settings and text flow have automated coverage.
 - Real-device microphone sampling has not been validated in the author's environment (the headless Android emulator provides no PCM frames). That is exactly why device reports matter.
 
@@ -65,7 +65,7 @@ npm install
 npm test
 ```
 
-Set `CHROME_PATH` if Chrome is not in the default Windows location. Tests use `playwright-core` in headless mode, a 390×844 mobile viewport, a DOM-based mock bridge and a local mock API; screenshots go to the gitignored `artifacts/` directory. Currently 13 tests cover dark home/default voice, text mode, pending text without a key, hold/cancel/send, haptics count, permissions, specific speech errors, web search toggle/status/citations/persistence, DeepThink/Markdown, stop, API error/retry, history, and a 320px small screen.
+Set `CHROME_PATH` if Chrome is not in the default Windows location. Tests use `playwright-core` in headless mode, a 390×844 mobile viewport, a DOM-based mock bridge and a local mock API; screenshots go to the gitignored `artifacts/` directory. Currently 14 tests cover dark home/default voice, text mode, pending text without a key, hold/cancel/send, haptics count, permissions, specific speech errors, web search toggle/status/citations/persistence, DeepThink/Markdown, stop, API error/retry, history, a 320px small screen, and streaming scroll behavior (the page stays at the start of the answer instead of chasing output).
 
 ### Other test harnesses
 

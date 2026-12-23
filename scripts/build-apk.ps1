@@ -7,8 +7,8 @@ $PSNativeCommandUseErrorActionPreference = $false
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $flavor = if ($DebugBuild) { 'debug' } else { 'release' }
-$versionCode = 5
-$versionName = '1.1.3'
+$versionCode = 6
+$versionName = '1.1.4'
 
 $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $root '.tools\android-sdk' }
 $javaHome = $env:JAVA_HOME

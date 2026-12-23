@@ -90,6 +90,7 @@ final class AsrClient {
         String boundary = "----DeepSeekVoice" + Long.toHexString(System.nanoTime());
         byte[] multipart = buildMultipart(boundary, wav);
         HttpURLConnection connection = null;
+        boolean reusable = false;
         try {
             URL url = new URL(endpoint);
             connection = (HttpURLConnection) url.openConnection();
@@ -116,7 +117,14 @@ final class AsrClient {
                 String rawError = readLimited(connection.getErrorStream(), 16 * 1024);
                 return Result.error("http_" + status, HttpErrors.message(status, rawError));
             }
-            String raw = readLimited(connection.getInputStream(), MAX_RESPONSE_BYTES);
+            String raw;
+            try (InputStream input = connection.getInputStream()) {
+                raw = readLimited(input, MAX_RESPONSE_BYTES);
+            }
+            // The response was consumed completely. Leave the underlying
+            // keep-alive connection in HttpURLConnection's pool so the next
+            // utterance can skip a fresh TCP + TLS handshake.
+            reusable = true;
             if (handle != null && handle.isCancelled()) return Result.error("cancelled", "");
             JSONObject object;
             try {
@@ -144,7 +152,7 @@ final class AsrClient {
             return Result.error("error", "语音识别失败，请稍后重试。");
         } finally {
             if (handle != null) handle.detach();
-            if (connection != null) {
+            if (connection != null && !reusable) {
                 try {
                     connection.disconnect();
                 } catch (Exception ignored) {

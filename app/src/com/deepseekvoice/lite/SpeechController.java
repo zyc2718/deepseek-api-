@@ -38,7 +38,8 @@ final class SpeechController {
     static final int REQUEST_MIC = 7401;
     private static final int MAX_RECORD_MS = 115_000;
     private static final int PROBE_MS = 300; // how long to wait for a config's first frames
-    private static final int DRAIN_MS = 180; // keep reading after release
+    private static final int DRAIN_MS = 80; // keep reading the buffered tail after release
+    private static final long DRAIN_WAIT_MS = 700; // upload may start even if stop()/release() is still slow
     private static final int MAX_PCM_BYTES = 7_500_000; // comfortably below the 8 MiB limit
 
     // Order: usual path first, then alternate rate/source combinations used by
@@ -77,6 +78,7 @@ final class SpeechController {
         volatile int sampleRate = 16000;
         volatile boolean stopRequested;
         volatile boolean cancelRequested;
+        volatile boolean drained;
 
         Session(int id, Runnable capture) {
             this.id = id;
@@ -256,6 +258,10 @@ final class SpeechController {
                     }
                 }
 
+                // The PCM snapshot is ready; the finalizer can start the upload
+                // immediately while this thread finishes the (sometimes slow)
+                // native stop()/release() calls in the background.
+                if (drainStartedAt != 0L) session.drained = true;
                 stopAndRelease(recorder);
                 recorder = null;
 
@@ -352,11 +358,7 @@ final class SpeechController {
 
     private void startFinalizer(final Session session) {
         Thread finisher = new Thread(() -> {
-            joinReader(session, 2000L);
-            if (session.reader.isAlive()) {
-                session.reader.interrupt();
-                joinReader(session, 250L);
-            }
+            awaitDrain(session, DRAIN_WAIT_MS);
             if (session.cancelRequested) return;
             byte[] pcm;
             synchronized (session.pcmLock) {
@@ -402,11 +404,21 @@ final class SpeechController {
         // non-blocking reads) and releases its recorder in its own finally block.
     }
 
-    private static void joinReader(Session session, long millis) {
-        try {
-            session.reader.join(millis);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+    /**
+     * Wait only for the PCM drain to finish, not for the native
+     * stop()/release() that may take hundreds of milliseconds on some ROMs.
+     * The capture thread remains the sole owner of AudioRecord and completes
+     * its cleanup independently in the background.
+     */
+    private static void awaitDrain(Session session, long timeoutMs) {
+        final long deadline = SystemClock.elapsedRealtime() + timeoutMs;
+        while (!session.drained && session.reader.isAlive() && SystemClock.elapsedRealtime() < deadline) {
+            try {
+                session.reader.join(15L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
         }
     }
 
